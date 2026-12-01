@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import axios from 'axios'
 import './App.css'
 import { login, register } from './services/login'
+import ExecucaoTreino from './components/ExecucaoTreino'
 
 function BallMark({ small = false }) {
   return (
@@ -238,6 +239,7 @@ function App() {
                   <a className="workout-video-link" href={selectedTreino.video} target="_blank" rel="noreferrer">Assistir vídeo do treino</a>
                 )}
               </article>
+              <ExecucaoTreino key={selectedTreino.id} treino={selectedTreino} userId={currentUser.id} />
             </section>
           ) : (
             <>
