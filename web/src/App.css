@@ -377,6 +377,49 @@
 .section-heading h2 { margin: 0; font-size: 20px; letter-spacing: -.6px; }
 .section-heading span { color: #929993; font-size: 12px; font-weight: 700; }
 
+.training-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: -26px 0 28px;
+  border: 1px solid #dde2da;
+  border-radius: 12px;
+  background: #fff;
+  padding: 0 12px;
+}
+.training-search > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: #98a29c;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.training-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+}
+.training-search input::placeholder { color: #9da59f; }
+.training-search:focus-within {
+  border-color: #aabf65;
+  box-shadow: 0 0 0 3px rgba(174, 200, 85, 0.12);
+}
+.training-search button {
+  border: 0;
+  background: transparent;
+  color: #7d877f;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 800;
+}
+
 .list-message {
   min-height: 180px;
   display: grid;
