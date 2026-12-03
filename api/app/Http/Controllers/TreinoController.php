@@ -8,7 +8,7 @@ class TreinoController extends Controller
 {   
     public function index() {
         $user = auth()->user();
-        $treinos = Treino::where('user_id', $user->id)->get();
+        $treinos = Treino::select()->get();
         return response()->json($treinos);
     }
 

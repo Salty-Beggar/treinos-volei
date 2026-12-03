@@ -3,6 +3,7 @@ import axios from 'axios'
 import './App.css'
 import { login, register } from './services/login'
 import ExecucaoTreino from './components/ExecucaoTreino'
+import { listarTreinos } from './services/treino'
 
 function BallMark({ small = false }) {
   return (
@@ -86,17 +87,13 @@ function App() {
       }
 
       try {
-        const response = await axios.get('http://localhost:8000/api/treinos', {
-          params: { user_id: currentUser.id },
-        })
+        const response = await listarTreinos();
         const apiTreinos = Array.isArray(response.data)
           ? response.data
           : response.data?.data || []
 
         if (isActive) {
-          const visibleTreinos = apiTreinos.filter(
-            (treino) => String(treino.user_id) === String(currentUser.id)
-          )
+          const visibleTreinos = apiTreinos
           if (visibleTreinos.length > 0) {
             setTreinos(visibleTreinos)
             setTreinosNotice('')
