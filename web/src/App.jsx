@@ -5,6 +5,8 @@ import { login, register } from './services/login'
 import ExecucaoTreino from './components/ExecucaoTreino'
 import { cadastrarTreino, listarTreinos } from './services/treino'
 import { registrarHistorico } from './services/historico'
+import HistoricoTreinos from './components/HistoricoTreinos'
+import { META_SEMANAL, contarTreinosDaSemana, useHistorico } from './hooks/useHistorico'
 
 function BallMark({ small = false }) {
   return (
@@ -76,6 +78,7 @@ function App() {
   const [isAddTreinoOpen, setIsAddTreinoOpen] = useState(false)
   const [busca, setBusca] = useState('')
   const [registroHistorico, setRegistroHistorico] = useState(null)
+  const historicoState = useHistorico(isAuthenticated, currentUser.id)
   const [newTreino, setNewTreino] = useState({
     nome: '', categoria: 'Fundamentos', tempo: 20, series: 3, repeticoes: 10, intervalo: 60, descricao: '', video: ''
   })
@@ -281,6 +284,7 @@ const handleAddTreino = async (event) => {
         texto: 'Não foi possível salvar o treino no servidor. Ele ficou guardado apenas neste navegador.',
       })
     }
+    historicoState.recarregar()
   }
 
   const buscaNormalizada = normalizeSearchText(busca)
@@ -296,6 +300,8 @@ const handleAddTreino = async (event) => {
 
   if (isAuthenticated) {
     const typeLabel = currentUser.type === 'player' ? 'Atleta' : 'Coach'
+    const treinosDaSemana = contarTreinosDaSemana(historicoState.historico)
+    const progressoSemanal = `${Math.min(treinosDaSemana / META_SEMANAL, 1) * 100}%`
     return (
       <main className="dashboard-shell">
         <header className="topbar">
@@ -353,8 +359,10 @@ const handleAddTreino = async (event) => {
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </button>
-                <div className="progress-card"><div className="progress-ring"><span>3</span></div><div><strong>Meta semanal</strong><small>3 de 5 treinos</small></div></div>
+                <div className="progress-card"><div className="progress-ring" style={{ '--progress': progressoSemanal }}><span>{treinosDaSemana}</span></div><div><strong>Meta semanal</strong><small>{treinosDaSemana} de {META_SEMANAL} treinos</small></div></div>
               </div>
+
+              <HistoricoTreinos {...historicoState} />
 
               <div className="training-search">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
