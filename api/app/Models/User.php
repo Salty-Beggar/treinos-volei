@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -23,7 +22,7 @@ class User extends Authenticatable
     protected $fillable = ['nome', 'email', 'senha'];
 
     public $timestamps = false;
-    protected $table = 'users';
+    protected $table = 'usuario';
 
     /**
      * The attributes that should be hidden for serialization.
@@ -51,6 +50,8 @@ class User extends Authenticatable
     public function historicoTreinos(): HasMany
     {
         return $this->hasMany(HistoricoTreino::class, 'user_id');
+    }
+
     public function treinos(): HasMany
     {
         return $this->hasMany(Treino::class);
