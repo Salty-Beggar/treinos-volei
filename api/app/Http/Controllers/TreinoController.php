@@ -8,7 +8,7 @@ class TreinoController extends Controller
 {   
     public function index() {
         $user = auth()->user();
-        $treinos = Treino::where('user_id', $user->id)->get();
+        $treinos = Treino::select()->get();
         return response()->json($treinos);
     }
 
@@ -33,7 +33,7 @@ class TreinoController extends Controller
         $treino->repeticoes = $request->input('repeticoes');
         $treino->user_id = $user->id;
         $treino->save();
-        return response()->json(['message' => 'Treino criado com sucesso!']);
+        return response()->json(['message' => 'Treino criado com sucesso!', 'data' => $treino]);
     }
 
   public function update(Request $request, $id) {

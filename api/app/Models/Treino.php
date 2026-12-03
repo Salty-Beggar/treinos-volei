@@ -26,6 +26,6 @@ class Treino extends Model
         return $this->belongsTo(User::class);
     }
     
-    protected $table='treino';
+    protected $table = 'treinos';
     public $timestamps = false;
 }

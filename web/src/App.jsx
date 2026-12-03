@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import './App.css'
+import { login, register } from './services/login'
+import ExecucaoTreino from './components/ExecucaoTreino'
+import { cadastrarTreino, listarTreinos } from './services/treino'
 
 function BallMark({ small = false }) {
   return (
@@ -92,17 +95,13 @@ function App() {
       }
 
       try {
-        const response = await axios.get('http://localhost:8000/api/treinos', {
-          params: { user_id: currentUser.id },
-        })
+        const response = await listarTreinos();
         const apiTreinos = Array.isArray(response.data)
           ? response.data
           : response.data?.data || []
 
         if (isActive) {
-          const visibleTreinos = apiTreinos.filter(
-            (treino) => String(treino.user_id) === String(currentUser.id)
-          )
+          const visibleTreinos = apiTreinos
           if (visibleTreinos.length > 0) {
             setTreinos(visibleTreinos)
             setTreinosNotice('')
@@ -136,38 +135,58 @@ function App() {
     setPassword('')
   }
 
-  const handleLoginSubmit = (event) => {
+  const handleLoginSubmit = async (event) => {
     event.preventDefault()
-    const usersDB = JSON.parse(localStorage.getItem('@TreinoVolei:users_db')) || []
-    const validUser = usersDB.find((user) =>
-      user.email.trim().toLowerCase() === email.trim().toLowerCase() && user.password === password
-    )
-    if (validUser) {
-      localStorage.setItem('@TreinoVolei:token', `mock-token-${validUser.id}-${Date.now()}`)
-      localStorage.setItem('@TreinoVolei:user', JSON.stringify(validUser))
-      setCurrentUser(validUser)
-      setTreinos(getDemoTreinos(validUser.id))
-      setIsAuthenticated(true)
-    } else {
-      alert('E-mail ou senha incorretos!')
-    }
+    await login({
+      email,
+      password,
+    }).then((response) => {
+      let currUser = response.data.data;
+      currUser = {
+        ...currUser,
+        name: currUser.nome,
+      };
+      setCurrentUser(currUser);
+      setTreinos(getDemoTreinos(currUser.id));
+      setIsAuthenticated(true);
+    }).catch((reason) => {
+      alert('E-mail ou senha incorretos!!!')
+    });
+    // const usersDB = JSON.parse(localStorage.getItem('@TreinoVolei:users_db')) || []
+    // const validUser = usersDB.find((user) =>
+    //   user.email.trim().toLowerCase() === email.trim().toLowerCase() && user.password === password
+    // )
+    // if (validUser) {
+    //   localStorage.setItem('@TreinoVolei:token', `mock-token-${validUser.id}-${Date.now()}`)
+    //   localStorage.setItem('@TreinoVolei:user', JSON.stringify(validUser))
+    //   setCurrentUser(validUser)
+    //   setTreinos(getDemoTreinos(validUser.id))
+    //   setIsAuthenticated(true)
+    // } else {
+    //   alert('E-mail ou senha incorretos!')
+    // }
   }
 
-  const handleRegister = (event) => {
+  const handleRegister = async (event) => {
     event.preventDefault()
-    const usersDB = JSON.parse(localStorage.getItem('@TreinoVolei:users_db')) || []
-    if (usersDB.some((user) => user.email.trim().toLowerCase() === email.trim().toLowerCase())) {
-      alert('Este e-mail já está cadastrado!')
-      return
-    }
-    const newUser = { id: Date.now(), name, email: email.trim(), password, type: userType }
-    usersDB.push(newUser)
-    localStorage.setItem('@TreinoVolei:users_db', JSON.stringify(usersDB))
-    localStorage.setItem('@TreinoVolei:token', `mock-token-${newUser.id}-${Date.now()}`)
-    localStorage.setItem('@TreinoVolei:user', JSON.stringify(newUser))
-    setCurrentUser(newUser)
-    setTreinos(getDemoTreinos(newUser.id))
-    setIsAuthenticated(true)
+    await register({
+      name,
+      email,
+      password,
+    }).then((response) => {
+      const newUser = response.data.data;
+      toggleMode(true)
+    });
+    // const usersDB = JSON.parse(localStorage.getItem('@TreinoVolei:users_db')) || []
+    // if (usersDB.some((user) => user.email.trim().toLowerCase() === email.trim().toLowerCase())) {
+    //   alert('Este e-mail já está cadastrado!')
+    //   return
+    // }
+    // const newUser = { id: Date.now(), name, email: email.trim(), password, type: userType }
+    // usersDB.push(newUser)
+    // localStorage.setItem('@TreinoVolei:users_db', JSON.stringify(usersDB))
+    // localStorage.setItem('@TreinoVolei:token', `mock-token-${newUser.id}-${Date.now()}`)
+    // localStorage.setItem('@TreinoVolei:user', JSON.stringify(newUser))
   }
 
   const handleLogout = () => {
@@ -186,13 +205,26 @@ function App() {
     return usersDB.find((user) => user.id === userId)?.name || 'Central de Treinos'
   }
 
-const handleAddTreino = (event) => {
+const handleAddTreino = async (event) => {
   event.preventDefault();
 
   const userId = currentUser?.id || 'demo';
 
-  const treinoAdicionado = {
-    id: `local-${Date.now()}`,
+  // const treinoAdicionado = {
+  //   id: `local-${Date.now()}`,
+  //   user_id: userId,
+  //   nome: newTreino.nome.trim(),
+  //   categoria: newTreino.categoria,
+  //   tempo: Number(newTreino.tempo),
+  //   series: Number(newTreino.series),
+  //   repeticoes: Number(newTreino.repeticoes),
+  //   intervalo: Number(newTreino.intervalo),
+  //   descricao: newTreino.descricao.trim(),
+  //   video: newTreino.video.trim(),
+  // };
+
+  await cadastrarTreino({
+    // id: `local-${Date.now()}`,
     user_id: userId,
     nome: newTreino.nome.trim(),
     categoria: newTreino.categoria,
@@ -202,32 +234,36 @@ const handleAddTreino = (event) => {
     intervalo: Number(newTreino.intervalo),
     descricao: newTreino.descricao.trim(),
     video: newTreino.video.trim(),
-  };
+  }).then((response) => {
+    const treinoAdicionado = response.data.data;
 
-  setTreinos((prevTreinos) => {
-    const nextTreinos = [treinoAdicionado, ...prevTreinos];
-    const storageKey = `@TreinoVolei:treinos_demo:${userId}`;
-    localStorage.setItem(storageKey, JSON.stringify(nextTreinos));
-    return nextTreinos;
+    setTreinos((prevTreinos) => {
+      const nextTreinos = [treinoAdicionado, ...prevTreinos];
+      const storageKey = `@TreinoVolei:treinos_demo:${userId}`;
+      localStorage.setItem(storageKey, JSON.stringify(nextTreinos));
+      return nextTreinos;
+    });
+
+    setTreinosError('');
+    setIsAddTreinoOpen(false);
+    setNewTreino({
+      nome: '',
+      categoria: 'Fundamentos',
+      tempo: 20,
+      series: 3,
+      repeticoes: 10,
+      intervalo: 60,
+      descricao: '',
+      video: '',
+    });
+
+    setTreinosNotice('Treino adicionado com sucesso!');
+    setTimeout(() => {
+      setTreinosNotice('');
+    }, 3000);
+  }).catch(reason => {
+    alert('Algo deu errado no cadastro do treino!');
   });
-
-  setTreinosError('');
-  setIsAddTreinoOpen(false);
-  setNewTreino({
-    nome: '',
-    categoria: 'Fundamentos',
-    tempo: 20,
-    series: 3,
-    repeticoes: 10,
-    intervalo: 60,
-    descricao: '',
-    video: '',
-  });
-
-  setTreinosNotice('Treino adicionado com sucesso!');
-  setTimeout(() => {
-    setTreinosNotice('');
-  }, 3000);
 };
 
   const buscaNormalizada = normalizeSearchText(busca)
@@ -285,6 +321,7 @@ const handleAddTreino = (event) => {
                   <a className="workout-video-link" href={selectedTreino.video} target="_blank" rel="noreferrer">Assistir vídeo do treino</a>
                 )}
               </article>
+              <ExecucaoTreino key={selectedTreino.id} treino={selectedTreino} userId={currentUser.id} />
             </section>
           ) : (
             <>
@@ -376,6 +413,7 @@ const handleAddTreino = (event) => {
                 <label><span>Séries</span><input type="number" min="1" value={newTreino.series} onChange={(event) => setNewTreino({ ...newTreino, series: event.target.value })} required /></label>
                 <label><span>Repetições</span><input type="number" min="1" value={newTreino.repeticoes} onChange={(event) => setNewTreino({ ...newTreino, repeticoes: event.target.value })} required /></label>
                 <label><span>Intervalo (s)</span><input type="number" min="0" value={newTreino.intervalo} onChange={(event) => setNewTreino({ ...newTreino, intervalo: event.target.value })} required /></label>
+                <label><span>Vídeo</span><input type="text" value={newTreino.video} onChange={(event) => setNewTreino({ ...newTreino, video: event.target.value })} required rows="3"/></label>
                 <label className="training-form-wide"><span>Descrição</span><textarea value={newTreino.descricao} onChange={(event) => setNewTreino({ ...newTreino, descricao: event.target.value })} placeholder="Descreva os objetivos ou orientações do treino" rows="3" /></label>
                 <div className="training-form-actions training-form-wide"><button type="button" className="modal-cancel-button" onClick={() => setIsAddTreinoOpen(false)}>Cancelar</button><button type="submit" className="modal-save-button">Adicionar treino</button></div>
               </form>
