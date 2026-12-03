@@ -27,6 +27,7 @@ class HistoricoTreino extends Model
     protected function casts(): array
     {
         return [
+            'user_id' => 'integer',
             'duracao_minutos' => 'integer',
             'data_execucao' => 'datetime',
         ];

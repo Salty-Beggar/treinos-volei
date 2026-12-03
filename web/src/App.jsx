@@ -4,6 +4,9 @@ import './App.css'
 import { login, register } from './services/login'
 import ExecucaoTreino from './components/ExecucaoTreino'
 import { cadastrarTreino, listarTreinos } from './services/treino'
+import { registrarHistorico } from './services/historico'
+import HistoricoTreinos from './components/HistoricoTreinos'
+import { META_SEMANAL, contarTreinosDaSemana, useHistorico } from './hooks/useHistorico'
 
 function BallMark({ small = false }) {
   return (
@@ -74,6 +77,8 @@ function App() {
   const [treinosNotice, setTreinosNotice] = useState('')
   const [isAddTreinoOpen, setIsAddTreinoOpen] = useState(false)
   const [busca, setBusca] = useState('')
+  const [registroHistorico, setRegistroHistorico] = useState(null)
+  const historicoState = useHistorico(isAuthenticated, currentUser.id)
   const [newTreino, setNewTreino] = useState({
     nome: '', categoria: 'Fundamentos', tempo: 20, series: 3, repeticoes: 10, intervalo: 60, descricao: '', video: ''
   })
@@ -266,6 +271,22 @@ const handleAddTreino = async (event) => {
   });
 };
 
+  // Chamado pelo ExecucaoTreino quando o usuário finaliza um treino.
+  // O componente já guarda o resumo no navegador; aqui ele vai para o histórico no servidor.
+  const handleTreinoConcluido = async (resumo) => {
+    try {
+      await registrarHistorico(resumo)
+      setRegistroHistorico({ treinoId: resumo.treino_id, tipo: 'info', texto: 'Treino registrado no seu histórico!' })
+    } catch {
+      setRegistroHistorico({
+        treinoId: resumo.treino_id,
+        tipo: 'warning',
+        texto: 'Não foi possível salvar o treino no servidor. Ele ficou guardado apenas neste navegador.',
+      })
+    }
+    historicoState.recarregar()
+  }
+
   const buscaNormalizada = normalizeSearchText(busca)
   const treinosFiltrados = treinos.filter((treino) => {
     if (!buscaNormalizada) return true
@@ -279,6 +300,8 @@ const handleAddTreino = async (event) => {
 
   if (isAuthenticated) {
     const typeLabel = currentUser.type === 'player' ? 'Atleta' : 'Coach'
+    const treinosDaSemana = contarTreinosDaSemana(historicoState.historico)
+    const progressoSemanal = `${Math.min(treinosDaSemana / META_SEMANAL, 1) * 100}%`
     return (
       <main className="dashboard-shell">
         <header className="topbar">
@@ -321,7 +344,10 @@ const handleAddTreino = async (event) => {
                   <a className="workout-video-link" href={selectedTreino.video} target="_blank" rel="noreferrer">Assistir vídeo do treino</a>
                 )}
               </article>
-              <ExecucaoTreino key={selectedTreino.id} treino={selectedTreino} userId={currentUser.id} />
+              <ExecucaoTreino key={selectedTreino.id} treino={selectedTreino} userId={currentUser.id} onConcluir={handleTreinoConcluido} />
+              {registroHistorico?.treinoId === selectedTreino.id && (
+                <div className={`list-message list-message--${registroHistorico.tipo}`} role="status">{registroHistorico.texto}</div>
+              )}
             </section>
           ) : (
             <>
@@ -333,8 +359,10 @@ const handleAddTreino = async (event) => {
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </button>
-                <div className="progress-card"><div className="progress-ring"><span>3</span></div><div><strong>Meta semanal</strong><small>3 de 5 treinos</small></div></div>
+                <div className="progress-card"><div className="progress-ring" style={{ '--progress': progressoSemanal }}><span>{treinosDaSemana}</span></div><div><strong>Meta semanal</strong><small>{treinosDaSemana} de {META_SEMANAL} treinos</small></div></div>
               </div>
+
+              <HistoricoTreinos {...historicoState} />
 
               <div className="training-search">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
