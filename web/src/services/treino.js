@@ -8,7 +8,7 @@ export async function listarTreinos(signal) {
 
 export async function cadastrarTreino(signal) {
     console.log(signal);
-    return await api.post('/login', {
+    return await api.post('/treinos/create', {
         ...signal
     });
 }

@@ -33,7 +33,7 @@ class TreinoController extends Controller
         $treino->repeticoes = $request->input('repeticoes');
         $treino->user_id = $user->id;
         $treino->save();
-        return response()->json(['message' => 'Treino criado com sucesso!']);
+        return response()->json(['message' => 'Treino criado com sucesso!', 'data' => $treino]);
     }
 
   public function update(Request $request, $id) {
