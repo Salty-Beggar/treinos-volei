@@ -47,6 +47,14 @@ function getDemoTreinos(userId) {
   return demoTreinos
 }
 
+function normalizeSearchText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
 function App() {
   const [isLogin, setIsLogin] = useState(true)
   const [userType, setUserType] = useState('player')
@@ -258,6 +266,17 @@ const handleAddTreino = async (event) => {
   });
 };
 
+  const buscaNormalizada = normalizeSearchText(busca)
+  const treinosFiltrados = treinos.filter((treino) => {
+    if (!buscaNormalizada) return true
+
+    return [
+      treino.nome,
+      treino.categoria,
+      treino.descricao,
+    ].some((campo) => normalizeSearchText(campo).includes(buscaNormalizada))
+  })
+
   if (isAuthenticated) {
     const typeLabel = currentUser.type === 'player' ? 'Atleta' : 'Coach'
     return (
@@ -317,26 +336,46 @@ const handleAddTreino = async (event) => {
                 <div className="progress-card"><div className="progress-ring"><span>3</span></div><div><strong>Meta semanal</strong><small>3 de 5 treinos</small></div></div>
               </div>
 
-               <div>
-                <input type="text" placeholder="Buscar treinos..." value={busca} onChange={(e) => setBusca(e.target.value)} />
-                <ul>
-                  {treinos.filter((treino) => treino.nome.toLowerCase().includes(busca.toLowerCase())).map((treino) => (
-                    <li key={treino.id}>{treino.nome}</li>
-                  ))}
-                </ul>
+              <div className="training-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6" />
+                  <path d="M16 16l4 4" />
+                </svg>
+                <input
+                  type="search"
+                  placeholder="Buscar por nome, categoria ou descrição..."
+                  value={busca}
+                  onChange={(event) => setBusca(event.target.value)}
+                  aria-label="Buscar treinos"
+                />
+                {busca && (
+                  <button type="button" onClick={() => setBusca('')} aria-label="Limpar busca">
+                    Limpar
+                  </button>
+                )}
               </div>
 
-
-              <div className="section-heading"><h2>Treinos disponíveis</h2><span>{treinos.length} exercícios</span></div>
+              <div className="section-heading">
+                <h2>Treinos disponíveis</h2>
+                <span>
+                  {busca.trim()
+                    ? `${treinosFiltrados.length} de ${treinos.length} exercícios`
+                    : `${treinos.length} exercícios`}
+                </span>
+              </div>
               {treinosError && <div className="list-message list-message--warning" role="status">{treinosError}</div>}
               {treinosNotice && <div className="list-message list-message--info" role="status">{treinosNotice}</div>}
               {treinosLoading ? (
                 <div className="list-message" role="status">Carregando treinos...</div>
               ) : treinos.length === 0 ? (
                 <div className="list-message" role="status">Nenhum treino disponível no momento.</div>
+              ) : treinosFiltrados.length === 0 ? (
+                <div className="list-message" role="status">
+                  Nenhum treino encontrado para "{busca.trim()}".
+                </div>
               ) : (
                 <div className="training-grid">
-                  {treinos.map((treino, index) => (
+                  {treinosFiltrados.map((treino, index) => (
                     <article className="training-card" key={treino.id}>
                       <div className="card-top"><span className="card-number">{String(index + 1).padStart(2, '0')}</span><span className="category">{treino.categoria || 'Treino'}</span></div>
                       <h3>{treino.nome}</h3>
