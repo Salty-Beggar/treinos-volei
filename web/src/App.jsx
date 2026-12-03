@@ -3,7 +3,7 @@ import axios from 'axios'
 import './App.css'
 import { login, register } from './services/login'
 import ExecucaoTreino from './components/ExecucaoTreino'
-import { listarTreinos } from './services/treino'
+import { cadastrarTreino, listarTreinos } from './services/treino'
 
 function BallMark({ small = false }) {
   return (
@@ -197,13 +197,26 @@ function App() {
     return usersDB.find((user) => user.id === userId)?.name || 'Central de Treinos'
   }
 
-const handleAddTreino = (event) => {
+const handleAddTreino = async (event) => {
   event.preventDefault();
 
   const userId = currentUser?.id || 'demo';
 
-  const treinoAdicionado = {
-    id: `local-${Date.now()}`,
+  // const treinoAdicionado = {
+  //   id: `local-${Date.now()}`,
+  //   user_id: userId,
+  //   nome: newTreino.nome.trim(),
+  //   categoria: newTreino.categoria,
+  //   tempo: Number(newTreino.tempo),
+  //   series: Number(newTreino.series),
+  //   repeticoes: Number(newTreino.repeticoes),
+  //   intervalo: Number(newTreino.intervalo),
+  //   descricao: newTreino.descricao.trim(),
+  //   video: newTreino.video.trim(),
+  // };
+
+  await cadastrarTreino({
+    // id: `local-${Date.now()}`,
     user_id: userId,
     nome: newTreino.nome.trim(),
     categoria: newTreino.categoria,
@@ -213,36 +226,36 @@ const handleAddTreino = (event) => {
     intervalo: Number(newTreino.intervalo),
     descricao: newTreino.descricao.trim(),
     video: newTreino.video.trim(),
-  };
+  }).then((response) => {
+    const treinoAdicionado = response.data.data;
 
-   const treinosFiltrados = treinos.filter((treino) =>
-  treino.nome.toLowerCase().includes(busca.toLowerCase())
-);
+    setTreinos((prevTreinos) => {
+      const nextTreinos = [treinoAdicionado, ...prevTreinos];
+      const storageKey = `@TreinoVolei:treinos_demo:${userId}`;
+      localStorage.setItem(storageKey, JSON.stringify(nextTreinos));
+      return nextTreinos;
+    });
 
-  setTreinos((prevTreinos) => {
-    const nextTreinos = [treinoAdicionado, ...prevTreinos];
-    const storageKey = `@TreinoVolei:treinos_demo:${userId}`;
-    localStorage.setItem(storageKey, JSON.stringify(nextTreinos));
-    return nextTreinos;
+    setTreinosError('');
+    setIsAddTreinoOpen(false);
+    setNewTreino({
+      nome: '',
+      categoria: 'Fundamentos',
+      tempo: 20,
+      series: 3,
+      repeticoes: 10,
+      intervalo: 60,
+      descricao: '',
+      video: '',
+    });
+
+    setTreinosNotice('Treino adicionado com sucesso!');
+    setTimeout(() => {
+      setTreinosNotice('');
+    }, 3000);
+  }).catch(reason => {
+    alert('Algo deu errado no cadastro do treino!');
   });
-
-  setTreinosError('');
-  setIsAddTreinoOpen(false);
-  setNewTreino({
-    nome: '',
-    categoria: 'Fundamentos',
-    tempo: 20,
-    series: 3,
-    repeticoes: 10,
-    intervalo: 60,
-    descricao: '',
-    video: '',
-  });
-
-  setTreinosNotice('Treino adicionado com sucesso!');
-  setTimeout(() => {
-    setTreinosNotice('');
-  }, 3000);
 };
 
   if (isAuthenticated) {
@@ -361,6 +374,7 @@ const handleAddTreino = (event) => {
                 <label><span>Séries</span><input type="number" min="1" value={newTreino.series} onChange={(event) => setNewTreino({ ...newTreino, series: event.target.value })} required /></label>
                 <label><span>Repetições</span><input type="number" min="1" value={newTreino.repeticoes} onChange={(event) => setNewTreino({ ...newTreino, repeticoes: event.target.value })} required /></label>
                 <label><span>Intervalo (s)</span><input type="number" min="0" value={newTreino.intervalo} onChange={(event) => setNewTreino({ ...newTreino, intervalo: event.target.value })} required /></label>
+                <label><span>Vídeo</span><input type="text" value={newTreino.video} onChange={(event) => setNewTreino({ ...newTreino, video: event.target.value })} required rows="3"/></label>
                 <label className="training-form-wide"><span>Descrição</span><textarea value={newTreino.descricao} onChange={(event) => setNewTreino({ ...newTreino, descricao: event.target.value })} placeholder="Descreva os objetivos ou orientações do treino" rows="3" /></label>
                 <div className="training-form-actions training-form-wide"><button type="button" className="modal-cancel-button" onClick={() => setIsAddTreinoOpen(false)}>Cancelar</button><button type="submit" className="modal-save-button">Adicionar treino</button></div>
               </form>
