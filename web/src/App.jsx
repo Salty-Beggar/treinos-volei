@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import axios from 'axios'
 import './App.css'
 import { login, register } from './services/login'
+import EditarTreino, { BotaoEditarTreino } from './components/EditarTreino'
 import ExecucaoTreino from './components/ExecucaoTreino'
 import { cadastrarTreino, listarTreinos } from './services/treino'
 import { registrarHistorico } from './services/historico'
@@ -72,6 +73,8 @@ function App() {
   const [password, setPassword] = useState('')
   const [treinos, setTreinos] = useState([])
   const [selectedTreino, setSelectedTreino] = useState(null)
+  const [treinoEmEdicao, setTreinoEmEdicao] = useState(null)
+  const [treinoRecemEditado, setTreinoRecemEditado] = useState(null)
   const [treinosLoading, setTreinosLoading] = useState(true)
   const [treinosError, setTreinosError] = useState('')
   const [treinosNotice, setTreinosNotice] = useState('')
@@ -210,6 +213,22 @@ function App() {
     return usersDB.find((user) => user.id === userId)?.name || 'Central de Treinos'
   }
 
+  const handleEditTreino = async (dados) => {
+    const original = treinoEmEdicao
+    const treinoEditado = { ...original, ...dados }
+    const nextTreinos = treinos.map((treino) => (treino.id === original.id ? treinoEditado : treino))
+    setTreinos(nextTreinos)
+    if (selectedTreino?.id === original.id) setSelectedTreino(treinoEditado)
+    try {
+      localStorage.setItem(`@TreinoVolei:treinos_demo:${currentUser?.id || 'demo'}`, JSON.stringify(nextTreinos))
+    } catch {
+      // Sem espaço no navegador: a edição vale até a página ser recarregada.
+    }
+
+    setTreinoRecemEditado(original.id)
+    setTimeout(() => setTreinoRecemEditado((atual) => (atual === original.id ? null : atual)), 3200)
+  }
+
 const handleAddTreino = async (event) => {
   event.preventDefault();
 
@@ -304,6 +323,7 @@ const handleAddTreino = async (event) => {
     const progressoSemanal = `${Math.min(treinosDaSemana / META_SEMANAL, 1) * 100}%`
     return (
       <main className="dashboard-shell">
+        <EditarTreino treino={treinoEmEdicao} onSalvar={handleEditTreino} onFechar={() => setTreinoEmEdicao(null)} />
         <header className="topbar">
           <a className="brand" href="#" aria-label="Volei Training">
             <BallMark small /><span>VOLEI<span>TRAINING</span></span>
@@ -328,6 +348,7 @@ const handleAddTreino = async (event) => {
                 Voltar para os treinos
               </button>
               <article className="workout-detail-card">
+                <BotaoEditarTreino variante="detalhe" treino={selectedTreino} usuario={currentUser} onEditar={setTreinoEmEdicao} recemEditado={treinoRecemEditado === selectedTreino.id} />
                 <div className="workout-detail-heading">
                   <span className="category">{selectedTreino.categoria || 'Treino'}</span>
                   <h1 id="workout-detail-title">{selectedTreino.nome}</h1>
@@ -344,7 +365,7 @@ const handleAddTreino = async (event) => {
                   <a className="workout-video-link" href={selectedTreino.video} target="_blank" rel="noreferrer">Assistir vídeo do treino</a>
                 )}
               </article>
-              <ExecucaoTreino key={selectedTreino.id} treino={selectedTreino} userId={currentUser.id} onConcluir={handleTreinoConcluido} />
+              <ExecucaoTreino key={`${selectedTreino.id}:${selectedTreino.series}`} treino={selectedTreino} userId={currentUser.id} onConcluir={handleTreinoConcluido} />
               {registroHistorico?.treinoId === selectedTreino.id && (
                 <div className={`list-message list-message--${registroHistorico.tipo}`} role="status">{registroHistorico.texto}</div>
               )}
@@ -415,6 +436,7 @@ const handleAddTreino = async (event) => {
                         <div><Icon name="timer" /><span>Intervalo<strong>{treino.intervalo}s</strong></span></div>
                       </div>
                       <button type="button" className="start-button" onClick={() => setSelectedTreino(treino)}><span>Iniciar treino</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5" /></svg></button>
+                      <BotaoEditarTreino treino={treino} usuario={currentUser} onEditar={setTreinoEmEdicao} recemEditado={treinoRecemEditado === treino.id} />
                     </article>
                   ))}
                 </div>
