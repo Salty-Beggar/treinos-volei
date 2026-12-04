@@ -116,13 +116,15 @@ function App() {
 
         if (isActive) {
           const visibleTreinos = apiTreinos
-          if (visibleTreinos.length > 0) {
-            setTreinos(visibleTreinos)
-            setTreinosNotice('')
-          } else {
-            setTreinos(getDemoTreinos(currentUser.id))
-            setTreinosNotice('Exibindo treinos fictícios de demonstração, salvos apenas neste navegador.')
-          }
+          setTreinos(visibleTreinos);
+          setTreinosNotice('')
+          // if (visibleTreinos.length > 0) {
+          //   setTreinos(visibleTreinos)
+          //   setTreinosNotice('')
+          // } else {
+          //   setTreinos(getDemoTreinos(currentUser.id))
+          //   setTreinosNotice('Exibindo treinos fictícios de demonstração, salvos apenas neste navegador.')
+          // }
           setTreinosError('')
         }
       } catch {

@@ -13,7 +13,10 @@ Route::post('/register', [userController::class, 'register']);
 Route::middleware('auth')->group(function () {
     Route::get('/treinos', [TreinoController::class, 'index']);
     Route::get('/treinos/{id}', [TreinoController::class, 'show']);
-    Route::post('/create', [TreinoController::class, 'create']);
-    Route::put('/update/{id}', [TreinoController::class, 'update']);
-    Route::delete('/delete/{id}', [TreinoController::class, 'delete']);
+    Route::post('/treinos/create', [TreinoController::class, 'create']);
+    Route::put('/treinos/update/{id}', [TreinoController::class, 'update']);
+    Route::delete('/treinos/delete/{id}', [TreinoController::class, 'delete']);
+    
+    Route::apiResource('historico', HistoricoTreinoController::class)
+        ->missing(fn () => response()->json(['message' => 'Registro do histórico não encontrado.'], 404));
 });
