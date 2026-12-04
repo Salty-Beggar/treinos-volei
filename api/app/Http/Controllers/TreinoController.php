@@ -7,26 +7,26 @@ use Illuminate\Http\Request;
 class TreinoController extends Controller
 {
     public function index(Request $request) {
-    $query = Treino::where('user_id', auth()->id());
+        $query = Treino::where('user_id', auth()->id());
 
-    if ($request->filled('nome')) {
-        $query->where('nome', 'like', '%' . $request->input('nome') . '%');
+        if ($request->filled('nome')) {
+            $query->where('nome', 'like', '%' . $request->input('nome') . '%');
+        }
+
+        foreach (['tempo', 'series', 'intervalo', 'repeticoes'] as $campo) {
+            if ($request->filled($campo)) {
+                $query->where($campo, $request->input($campo));
+            }
+            if ($request->filled($campo . '_min')) {
+                $query->where($campo, '>=', $request->input($campo . '_min'));
+            }
+            if ($request->filled($campo . '_max')) {
+                $query->where($campo, '<=', $request->input($campo . '_max'));
+            }
+        }
+
+        return response()->json($query->orderBy('nome')->get());
     }
-
-    foreach (['tempo', 'series', 'intervalo', 'repeticoes'] as $campo) {
-        if ($request->filled($campo)) {
-            $query->where($campo, $request->input($campo));
-        }
-        if ($request->filled($campo . '_min')) {
-            $query->where($campo, '>=', $request->input($campo . '_min'));
-        }
-        if ($request->filled($campo . '_max')) {
-            $query->where($campo, '<=', $request->input($campo . '_max'));
-        }
-    }
-
-    return response()->json($query->orderBy('nome')->get());
-}
 
     public function show($id)
     {
@@ -55,7 +55,7 @@ class TreinoController extends Controller
         $treino->repeticoes = $request->input('repeticoes');
         $treino->user_id = $user->id;
         $treino->save();
-        return response()->json(['message' => 'Treino criado com sucesso!']);
+        return response()->json(['message' => 'Treino criado com sucesso!', 'data' => $treino]);
     }
 
     public function update(Request $request, $id)

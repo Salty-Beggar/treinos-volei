@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HistoricoTreinoController;
 use App\Http\Controllers\TreinoController;
 use App\Http\Controllers\userController;
 use Illuminate\Support\Facades\Route;

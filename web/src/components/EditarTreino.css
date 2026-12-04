@@ -1,0 +1,695 @@
+/* =========================================================
+   Edição de treino: botões de editar, janela e aviso
+   (a janela reaproveita as classes .training-modal* do App.css)
+   ========================================================= */
+
+.editar-icone {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.editar-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Botões que abrem a edição ---------- */
+.editar-atalho {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #dde2da;
+  background: #fff;
+  color: #656d68;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform .2s, border-color .2s, background .2s, color .2s, box-shadow .2s;
+}
+
+.editar-atalho .editar-icone { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+
+.editar-atalho:hover {
+  border-color: #b9cf7a;
+  background: #f7faef;
+  color: var(--ink, #171c19);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(34, 45, 38, .08);
+}
+
+.editar-atalho:hover .editar-icone { transform: rotate(-12deg) translateY(-1px); }
+.editar-atalho:active { transform: scale(.96); }
+
+.editar-atalho:focus-visible,
+.editar-janela button:focus-visible {
+  outline: 3px solid rgba(157, 220, 22, .6);
+  outline-offset: 2px;
+}
+
+/* No cartão: fica ao lado do botão "Iniciar treino". */
+.training-card:has(> .editar-atalho--cartao) { position: relative; }
+.training-card:has(> .editar-atalho--cartao) > .start-button { width: calc(100% - 58px); }
+
+.editar-atalho--cartao {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+
+/* Na tela do treino: fica no canto de cima do cartão, na linha da categoria. */
+.workout-detail-card:has(> .editar-atalho--detalhe) { position: relative; }
+
+.editar-atalho--detalhe {
+  position: absolute;
+  top: calc(clamp(22px, 4vw, 36px) - 8px);
+  right: clamp(22px, 4vw, 36px);
+  height: 40px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+}
+
+/* Navegadores antigos, sem :has(): o botão vai para baixo do "Iniciar treino". */
+@supports not selector(:has(*)) {
+  .editar-atalho--cartao { position: static; width: 100%; margin-top: 8px; }
+  .editar-atalho--detalhe { position: static; margin-bottom: 14px; }
+}
+
+/* Logo depois de salvar: o botão vira um "certo" e o cartão pisca. */
+.editar-atalho--salvo,
+.editar-atalho--salvo:hover {
+  border-color: var(--lime-dark, #9ddc16);
+  background: var(--lime, #c8ff3d);
+  color: var(--ink, #171c19);
+}
+
+.editar-atalho--salvo .editar-icone { animation: editar-surgir .4s cubic-bezier(.2, .9, .3, 1.4) .9s both; }
+
+.training-card:has(> .editar-atalho--salvo),
+.workout-detail-card:has(> .editar-atalho--salvo) {
+  animation: editar-destaque 1.7s ease-out .9s both;
+}
+
+@keyframes editar-destaque {
+  0% { border-color: var(--lime-dark, #9ddc16); box-shadow: 0 0 0 0 rgba(157, 220, 22, .6); }
+  70% { border-color: var(--lime-dark, #9ddc16); box-shadow: 0 0 0 12px rgba(157, 220, 22, 0); }
+  100% { box-shadow: 0 0 0 12px rgba(157, 220, 22, 0); }
+}
+
+/* ---------- Janela ---------- */
+.editar-fundo { animation: editar-fundo-entrar .22s ease-out both; }
+
+.editar-fundo--saindo {
+  pointer-events: none;
+  animation: editar-fundo-sair .22s ease-in both;
+}
+
+.training-modal.editar-janela {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow: hidden;
+  outline: none;
+  animation: editar-janela-entrar .34s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.editar-fundo--saindo .editar-janela { animation: editar-janela-sair .22s ease-in both; }
+
+/* Faixa verde que atravessa o topo quando o treino é salvo. */
+.editar-janela::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--lime-dark, #9ddc16), var(--lime, #c8ff3d));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .5s cubic-bezier(.16, 1, .3, 1);
+}
+
+.editar-janela--salva::after { transform: scaleX(1); }
+
+@keyframes editar-fundo-entrar { from { opacity: 0; } to { opacity: 1; } }
+@keyframes editar-fundo-sair { from { opacity: 1; } to { opacity: 0; } }
+
+@keyframes editar-janela-entrar {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes editar-janela-sair {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(10px) scale(.98); }
+}
+
+.training-modal-header.editar-topo {
+  flex: 0 0 auto;
+  gap: 16px;
+}
+
+.editar-topo-texto { min-width: 0; }
+
+.editar-topo h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-close-button.editar-fechar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  transition: background .2s, color .2s, transform .2s;
+}
+
+.modal-close-button.editar-fechar:hover:not(:disabled) { transform: rotate(90deg); }
+.editar-fechar:disabled { opacity: .4; cursor: default; }
+
+.editar-form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.editar-corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ---------- Resumo "Como vai ficar" ---------- */
+.editar-resumo {
+  margin: 20px 24px 0;
+  padding: 14px 16px 12px;
+  border: 1px solid #e3e8dc;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fbfcf8, #f4f8ea);
+  animation: editar-campo-entrar .4s cubic-bezier(.16, 1, .3, 1) .05s both;
+}
+
+.editar-resumo-titulo {
+  margin: 0 0 12px;
+  color: #8a938d;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.editar-resumo-itens {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.editar-resumo-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e6eae1;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color .25s, background .25s, box-shadow .25s;
+}
+
+.editar-resumo-item .editar-icone {
+  width: 16px;
+  height: 16px;
+  color: #98b92e;
+}
+
+.editar-resumo-item > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: #9aa19c;
+  font-size: 9px;
+}
+
+.editar-resumo-item strong {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--ink, #171c19);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: editar-valor .28s cubic-bezier(.2, .8, .2, 1);
+}
+
+.editar-resumo-item small {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ink, #171c19);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: editar-surgir .22s cubic-bezier(.2, .9, .3, 1.3);
+}
+
+.editar-resumo-item.mudou {
+  border-color: #b9cf7a;
+  background: #f7fbea;
+  box-shadow: 0 6px 16px rgba(152, 185, 46, .14);
+}
+
+.editar-resumo-total {
+  margin: 11px 0 0;
+  color: #7d857f;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.editar-resumo-total strong {
+  display: inline-block;
+  color: var(--ink, #171c19);
+  animation: editar-valor .28s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes editar-valor {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes editar-surgir {
+  from { opacity: 0; transform: scale(.6); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Campos ---------- */
+.training-form.editar-campos {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 18px 24px 22px;
+}
+
+.editar-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  animation: editar-campo-entrar .4s cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: calc(var(--i, 0) * 30ms + 90ms);
+}
+
+@keyframes editar-campo-entrar {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.editar-rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.editar-campos .editar-rotulo label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Bolinha verde no rótulo do campo que foi alterado. */
+.editar-campo.alterado .editar-rotulo label::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lime-dark, #9ddc16);
+  box-shadow: 0 0 0 3px rgba(157, 220, 22, .2);
+  animation: editar-surgir .2s cubic-bezier(.2, .9, .3, 1.3);
+}
+
+.editar-campos .editar-campo.alterado > input,
+.editar-campos .editar-campo.alterado > select,
+.editar-campos .editar-campo.alterado > textarea,
+.editar-campo.alterado .editar-passos {
+  border-color: #a9c45a;
+  background: #fbfdf4;
+}
+
+.editar-desfazer {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eef3e2;
+  color: #5d7422;
+  cursor: pointer;
+  animation: editar-surgir .2s cubic-bezier(.2, .9, .3, 1.3);
+  transition: background .2s, transform .2s;
+}
+
+.editar-desfazer .editar-icone { width: 14px; height: 14px; }
+.editar-desfazer:hover:not(:disabled) { background: var(--lime, #c8ff3d); transform: rotate(-25deg); }
+
+/* Campo numérico com botões de menos e mais. */
+.editar-passos {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  overflow: hidden;
+  border: 1px solid #d7ddd5;
+  border-radius: 9px;
+  background: #fff;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.editar-passos:focus-within {
+  border-color: #98b92e;
+  box-shadow: 0 0 0 3px rgba(200, 255, 61, .16);
+}
+
+.editar-campos .editar-passos input,
+.editar-campos .editar-passos input:focus {
+  height: 46px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 4px;
+  font-weight: 800;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.editar-passos input::-webkit-outer-spin-button,
+.editar-passos input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.editar-passos button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: #f7f8f5;
+  color: #656d68;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.editar-passos button:first-child { border-right: 1px solid #e6eae1; }
+.editar-passos button:last-child { border-left: 1px solid #e6eae1; }
+.editar-passos button:hover:not(:disabled) { background: #eef3e2; color: var(--ink, #171c19); }
+.editar-passos button:active:not(:disabled) { background: var(--lime, #c8ff3d); }
+.editar-passos button:disabled { color: #c3c9c4; cursor: default; }
+
+.editar-campos:disabled input,
+.editar-campos:disabled select,
+.editar-campos:disabled textarea { color: #7d857f; }
+
+/* Erros de preenchimento. */
+.editar-campos .editar-campo.invalido > input,
+.editar-campo.invalido .editar-passos {
+  border-color: #d9534a;
+  background: #fffafa;
+}
+
+.editar-erro-campo {
+  margin: 0;
+  color: #b03d35;
+  font-size: 11px;
+  font-weight: 700;
+  animation: editar-campo-entrar .2s both;
+}
+
+.editar-nota,
+.editar-erro-geral {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  animation: editar-campo-entrar .25s both;
+}
+
+.editar-nota {
+  border: 1px solid #eadfb4;
+  background: #fffbea;
+  color: #806c25;
+}
+
+.editar-erro-geral {
+  flex: 0 0 auto;
+  margin: 0 24px 14px;
+  border: 1px solid #f0c9c5;
+  background: #fff3f1;
+  color: #9c342c;
+}
+
+.editar-nota .editar-icone,
+.editar-erro-geral .editar-icone { margin-top: 1px; width: 16px; height: 16px; }
+
+/* ---------- Rodapé ---------- */
+.editar-rodape {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid #edf0ea;
+  background: #fff;
+  padding: 14px 24px 18px;
+}
+
+.editar-contagem {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: #9aa19c;
+  font-size: 12px;
+  font-weight: 800;
+  transition: color .25s;
+}
+
+.editar-contagem-ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d7ddd5;
+  transition: background .25s, box-shadow .25s;
+}
+
+.editar-contagem.ativa { color: #5d7422; }
+
+.editar-contagem.ativa .editar-contagem-ponto {
+  background: var(--lime-dark, #9ddc16);
+  box-shadow: 0 0 0 4px rgba(157, 220, 22, .2);
+}
+
+.editar-acoes { display: flex; gap: 10px; }
+
+.editar-rodape .modal-cancel-button:disabled { opacity: .5; cursor: default; }
+
+.modal-save-button.editar-btn-salvar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 168px;
+  transition: transform .2s, background .2s, box-shadow .2s, opacity .2s;
+}
+
+.editar-btn-salvar:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(180, 211, 70, .28);
+}
+
+.editar-btn-salvar:disabled { opacity: .5; cursor: default; }
+.editar-btn-salvar.salvando,
+.editar-btn-salvar.salvo { opacity: 1; }
+.editar-btn-salvar.tremer { animation: editar-tremer .36s; }
+.editar-btn-salvar.salvo .editar-icone { animation: editar-surgir .3s cubic-bezier(.2, .9, .3, 1.4); }
+
+.editar-girando {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(23, 28, 25, .22);
+  border-top-color: var(--ink, #171c19);
+  border-radius: 50%;
+  animation: editar-girar .7s linear infinite;
+}
+
+@keyframes editar-girar { to { transform: rotate(360deg); } }
+
+@keyframes editar-tremer {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+.editar-descarte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  animation: editar-campo-entrar .22s both;
+}
+
+.editar-descarte > span {
+  color: var(--ink, #171c19);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.editar-descarte > div { display: flex; gap: 10px; }
+
+.modal-cancel-button.editar-btn-perigo { border-color: #edc7c3; color: #b03d35; }
+.modal-cancel-button.editar-btn-perigo:hover { background: #fff3f1; }
+
+/* ---------- Aviso flutuante depois de salvar ---------- */
+.editar-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ink, #171c19);
+  color: #fff;
+  padding: 11px 20px 12px 11px;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 16px 40px rgba(23, 28, 25, .28);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: editar-aviso var(--duracao, 3.2s) cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.editar-aviso-icone {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--lime, #c8ff3d);
+  color: var(--ink, #171c19);
+}
+
+.editar-aviso-icone .editar-icone { width: 15px; height: 15px; stroke-width: 2.4; }
+
+.editar-aviso-tempo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--lime, #c8ff3d);
+  transform-origin: left;
+  animation: editar-aviso-tempo var(--duracao, 3.2s) linear both;
+}
+
+@keyframes editar-aviso {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(.96); }
+  9% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  90% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, 10px) scale(1); }
+}
+
+@keyframes editar-aviso-tempo {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* ---------- Celular: a janela vira uma gaveta que sobe de baixo ---------- */
+@media (max-width: 720px) {
+  .training-modal.editar-janela {
+    width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 18px 18px 0 0;
+    animation-name: editar-gaveta-entrar;
+  }
+
+  .editar-fundo--saindo .editar-janela { animation-name: editar-gaveta-sair; }
+
+  .editar-resumo { margin: 16px 16px 0; }
+  .editar-resumo-itens { grid-template-columns: 1fr 1fr; }
+  .training-form.editar-campos { padding: 16px 16px 18px; }
+  .editar-erro-geral { margin: 0 16px 12px; }
+
+  .editar-rodape {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .editar-contagem,
+  .editar-acoes { width: 100%; }
+  .editar-acoes > button { flex: 1 1 0; min-width: 0; }
+  .editar-descarte > div { width: 100%; }
+  .editar-descarte > div > button { flex: 1 1 0; }
+}
+
+@keyframes editar-gaveta-entrar {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes editar-gaveta-sair {
+  from { transform: none; }
+  to { transform: translateY(100%); }
+}
+
+/* ---------- Quem pediu menos movimento no sistema ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .editar-fundo,
+  .editar-janela,
+  .editar-janela *,
+  .editar-atalho,
+  .editar-atalho *,
+  .editar-aviso,
+  .editar-aviso-tempo,
+  .training-card:has(> .editar-atalho--salvo),
+  .workout-detail-card:has(> .editar-atalho--salvo) {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .editar-aviso-tempo { display: none; }
+}

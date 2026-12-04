@@ -6,24 +6,19 @@ use App\Models\HistoricoTreino;
 use Illuminate\Http\Request;
 
 /**
- * Gerenciamento do histórico de treinos.
+ * Gerenciamento do histórico de treinos do usuário logado.
  *
- * O usuário vem em user_id (na listagem e no registro), como o front já faz com /treinos.
- * Quando a API tiver autenticação de verdade, trocar por $request->user() e
- * conferir se o registro pertence a quem está logado antes de mostrar/editar/apagar.
+ * As rotas ficam atrás do middleware auth (sessão criada no /login), então
+ * $request->user() é sempre quem está usando o app.
  */
 class HistoricoTreinoController extends Controller
 {
     /**
-     * Histórico de um usuário, do mais recente para o mais antigo.
+     * Histórico do usuário logado, do mais recente para o mais antigo.
      */
     public function index(Request $request)
     {
-        $dados = $request->validate([
-            'user_id' => ['required', 'integer'],
-        ]);
-
-        $historico = HistoricoTreino::where('user_id', $dados['user_id'])
+        $historico = $request->user()->historicoTreinos()
             ->orderByDesc('data_execucao')
             ->orderByDesc('id')
             ->get();
@@ -37,21 +32,22 @@ class HistoricoTreinoController extends Controller
     public function store(Request $request)
     {
         $dados = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
             'nome' => ['required', 'string', 'max:100'],
             'duracao_minutos' => ['required', 'integer', 'min:1'],
             'data_execucao' => ['sometimes', 'date'],
         ]);
 
         // refresh() recarrega o registro para trazer a data preenchida pelo banco.
-        $registro = HistoricoTreino::create($dados)->refresh();
+        $registro = $request->user()->historicoTreinos()->create($dados)->refresh();
 
         return $this->response($registro, 'Treino registrado no histórico!')
             ->setStatusCode(201);
     }
 
-    public function show(HistoricoTreino $historico)
+    public function show(Request $request, HistoricoTreino $historico)
     {
+        $this->garantirDono($request, $historico);
+
         return $this->response($historico);
     }
 
@@ -60,6 +56,8 @@ class HistoricoTreinoController extends Controller
      */
     public function update(Request $request, HistoricoTreino $historico)
     {
+        $this->garantirDono($request, $historico);
+
         $dados = $request->validate([
             'nome' => ['sometimes', 'string', 'max:100'],
             'duracao_minutos' => ['sometimes', 'integer', 'min:1'],
@@ -71,10 +69,21 @@ class HistoricoTreinoController extends Controller
         return $this->response($historico, 'Registro do histórico atualizado!');
     }
 
-    public function destroy(HistoricoTreino $historico)
+    public function destroy(Request $request, HistoricoTreino $historico)
     {
+        $this->garantirDono($request, $historico);
+
         $historico->delete();
 
         return $this->response(mensagem: 'Registro removido do histórico!');
+    }
+
+    private function garantirDono(Request $request, HistoricoTreino $historico): void
+    {
+        abort_if(
+            $historico->user_id !== $request->user()->id,
+            403,
+            'Você não tem permissão para acessar este registro do histórico.'
+        );
     }
 }

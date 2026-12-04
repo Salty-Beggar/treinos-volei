@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react'
 import axios from 'axios'
 import './App.css'
 import { login, register } from './services/login'
+import EditarTreino, { BotaoEditarTreino } from './components/EditarTreino'
+import { editarTreino } from './services/treino'
 import ExecucaoTreino from './components/ExecucaoTreino'
+import { cadastrarTreino, listarTreinos } from './services/treino'
+import { registrarHistorico } from './services/historico'
+import HistoricoTreinos from './components/HistoricoTreinos'
+import { META_SEMANAL, contarTreinosDaSemana, useHistorico } from './hooks/useHistorico'
 
 function BallMark({ small = false }) {
   return (
@@ -46,6 +52,19 @@ function getDemoTreinos(userId) {
   return demoTreinos
 }
 
+function normalizeSearchText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
+// Treinos da API têm id numérico; os de demonstração ficam só neste navegador.
+function treinoVemDaApi(treino) {
+  return /^\d+$/.test(String(treino?.id ?? ''))
+}
+
 function App() {
   const [isLogin, setIsLogin] = useState(true)
   const [userType, setUserType] = useState('player')
@@ -60,11 +79,15 @@ function App() {
   const [password, setPassword] = useState('')
   const [treinos, setTreinos] = useState([])
   const [selectedTreino, setSelectedTreino] = useState(null)
+  const [treinoEmEdicao, setTreinoEmEdicao] = useState(null)
+  const [treinoRecemEditado, setTreinoRecemEditado] = useState(null)
   const [treinosLoading, setTreinosLoading] = useState(true)
   const [treinosError, setTreinosError] = useState('')
   const [treinosNotice, setTreinosNotice] = useState('')
   const [isAddTreinoOpen, setIsAddTreinoOpen] = useState(false)
   const [busca, setBusca] = useState('')
+  const [registroHistorico, setRegistroHistorico] = useState(null)
+  const historicoState = useHistorico(isAuthenticated, currentUser.id)
   const [newTreino, setNewTreino] = useState({
     nome: '', categoria: 'Fundamentos', tempo: 20, series: 3, repeticoes: 10, intervalo: 60, descricao: '', video: ''
   })
@@ -86,17 +109,13 @@ function App() {
       }
 
       try {
-        const response = await axios.get('http://localhost:8000/api/treinos', {
-          params: { user_id: currentUser.id },
-        })
+        const response = await listarTreinos();
         const apiTreinos = Array.isArray(response.data)
           ? response.data
           : response.data?.data || []
 
         if (isActive) {
-          const visibleTreinos = apiTreinos.filter(
-            (treino) => String(treino.user_id) === String(currentUser.id)
-          )
+          const visibleTreinos = apiTreinos
           if (visibleTreinos.length > 0) {
             setTreinos(visibleTreinos)
             setTreinosNotice('')
@@ -200,13 +219,44 @@ function App() {
     return usersDB.find((user) => user.id === userId)?.name || 'Central de Treinos'
   }
 
-const handleAddTreino = (event) => {
+  const handleEditTreino = async (dados) => {
+    const original = treinoEmEdicao
+    if (treinoVemDaApi(original)) await editarTreino(original.id, dados)
+
+    const treinoEditado = { ...original, ...dados }
+    const nextTreinos = treinos.map((treino) => (treino.id === original.id ? treinoEditado : treino))
+    setTreinos(nextTreinos)
+    if (selectedTreino?.id === original.id) setSelectedTreino(treinoEditado)
+    try {
+      localStorage.setItem(`@TreinoVolei:treinos_demo:${currentUser?.id || 'demo'}`, JSON.stringify(nextTreinos))
+    } catch {
+      // Sem espaço no navegador: a edição vale até a página ser recarregada.
+    }
+
+    setTreinoRecemEditado(original.id)
+    setTimeout(() => setTreinoRecemEditado((atual) => (atual === original.id ? null : atual)), 3200)
+  }
+
+const handleAddTreino = async (event) => {
   event.preventDefault();
 
   const userId = currentUser?.id || 'demo';
 
-  const treinoAdicionado = {
-    id: `local-${Date.now()}`,
+  // const treinoAdicionado = {
+  //   id: `local-${Date.now()}`,
+  //   user_id: userId,
+  //   nome: newTreino.nome.trim(),
+  //   categoria: newTreino.categoria,
+  //   tempo: Number(newTreino.tempo),
+  //   series: Number(newTreino.series),
+  //   repeticoes: Number(newTreino.repeticoes),
+  //   intervalo: Number(newTreino.intervalo),
+  //   descricao: newTreino.descricao.trim(),
+  //   video: newTreino.video.trim(),
+  // };
+
+  await cadastrarTreino({
+    // id: `local-${Date.now()}`,
     user_id: userId,
     nome: newTreino.nome.trim(),
     categoria: newTreino.categoria,
@@ -216,42 +266,72 @@ const handleAddTreino = (event) => {
     intervalo: Number(newTreino.intervalo),
     descricao: newTreino.descricao.trim(),
     video: newTreino.video.trim(),
-  };
+  }).then((response) => {
+    const treinoAdicionado = response.data.data;
 
-   const treinosFiltrados = treinos.filter((treino) =>
-  treino.nome.toLowerCase().includes(busca.toLowerCase())
-);
+    setTreinos((prevTreinos) => {
+      const nextTreinos = [treinoAdicionado, ...prevTreinos];
+      const storageKey = `@TreinoVolei:treinos_demo:${userId}`;
+      localStorage.setItem(storageKey, JSON.stringify(nextTreinos));
+      return nextTreinos;
+    });
 
-  setTreinos((prevTreinos) => {
-    const nextTreinos = [treinoAdicionado, ...prevTreinos];
-    const storageKey = `@TreinoVolei:treinos_demo:${userId}`;
-    localStorage.setItem(storageKey, JSON.stringify(nextTreinos));
-    return nextTreinos;
+    setTreinosError('');
+    setIsAddTreinoOpen(false);
+    setNewTreino({
+      nome: '',
+      categoria: 'Fundamentos',
+      tempo: 20,
+      series: 3,
+      repeticoes: 10,
+      intervalo: 60,
+      descricao: '',
+      video: '',
+    });
+
+    setTreinosNotice('Treino adicionado com sucesso!');
+    setTimeout(() => {
+      setTreinosNotice('');
+    }, 3000);
+  }).catch(reason => {
+    alert('Algo deu errado no cadastro do treino!');
   });
-
-  setTreinosError('');
-  setIsAddTreinoOpen(false);
-  setNewTreino({
-    nome: '',
-    categoria: 'Fundamentos',
-    tempo: 20,
-    series: 3,
-    repeticoes: 10,
-    intervalo: 60,
-    descricao: '',
-    video: '',
-  });
-
-  setTreinosNotice('Treino adicionado com sucesso!');
-  setTimeout(() => {
-    setTreinosNotice('');
-  }, 3000);
 };
+
+  // Chamado pelo ExecucaoTreino quando o usuário finaliza um treino.
+  // O componente já guarda o resumo no navegador; aqui ele vai para o histórico no servidor.
+  const handleTreinoConcluido = async (resumo) => {
+    try {
+      await registrarHistorico(resumo)
+      setRegistroHistorico({ treinoId: resumo.treino_id, tipo: 'info', texto: 'Treino registrado no seu histórico!' })
+    } catch {
+      setRegistroHistorico({
+        treinoId: resumo.treino_id,
+        tipo: 'warning',
+        texto: 'Não foi possível salvar o treino no servidor. Ele ficou guardado apenas neste navegador.',
+      })
+    }
+    historicoState.recarregar()
+  }
+
+  const buscaNormalizada = normalizeSearchText(busca)
+  const treinosFiltrados = treinos.filter((treino) => {
+    if (!buscaNormalizada) return true
+
+    return [
+      treino.nome,
+      treino.categoria,
+      treino.descricao,
+    ].some((campo) => normalizeSearchText(campo).includes(buscaNormalizada))
+  })
 
   if (isAuthenticated) {
     const typeLabel = currentUser.type === 'player' ? 'Atleta' : 'Coach'
+    const treinosDaSemana = contarTreinosDaSemana(historicoState.historico)
+    const progressoSemanal = `${Math.min(treinosDaSemana / META_SEMANAL, 1) * 100}%`
     return (
       <main className="dashboard-shell">
+        <EditarTreino treino={treinoEmEdicao} salvaNaApi={treinoVemDaApi(treinoEmEdicao)} onSalvar={handleEditTreino} onFechar={() => setTreinoEmEdicao(null)} />
         <header className="topbar">
           <a className="brand" href="#" aria-label="Volei Training">
             <BallMark small /><span>VOLEI<span>TRAINING</span></span>
@@ -276,6 +356,7 @@ const handleAddTreino = (event) => {
                 Voltar para os treinos
               </button>
               <article className="workout-detail-card">
+                <BotaoEditarTreino variante="detalhe" treino={selectedTreino} usuario={currentUser} onEditar={setTreinoEmEdicao} recemEditado={treinoRecemEditado === selectedTreino.id} />
                 <div className="workout-detail-heading">
                   <span className="category">{selectedTreino.categoria || 'Treino'}</span>
                   <h1 id="workout-detail-title">{selectedTreino.nome}</h1>
@@ -292,7 +373,10 @@ const handleAddTreino = (event) => {
                   <a className="workout-video-link" href={selectedTreino.video} target="_blank" rel="noreferrer">Assistir vídeo do treino</a>
                 )}
               </article>
-              <ExecucaoTreino key={selectedTreino.id} treino={selectedTreino} userId={currentUser.id} />
+              <ExecucaoTreino key={`${selectedTreino.id}:${selectedTreino.series}`} treino={selectedTreino} userId={currentUser.id} onConcluir={handleTreinoConcluido} />
+              {registroHistorico?.treinoId === selectedTreino.id && (
+                <div className={`list-message list-message--${registroHistorico.tipo}`} role="status">{registroHistorico.texto}</div>
+              )}
             </section>
           ) : (
             <>
@@ -304,29 +388,51 @@ const handleAddTreino = (event) => {
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </button>
-                <div className="progress-card"><div className="progress-ring"><span>3</span></div><div><strong>Meta semanal</strong><small>3 de 5 treinos</small></div></div>
+                <div className="progress-card"><div className="progress-ring" style={{ '--progress': progressoSemanal }}><span>{treinosDaSemana}</span></div><div><strong>Meta semanal</strong><small>{treinosDaSemana} de {META_SEMANAL} treinos</small></div></div>
               </div>
 
-               <div>
-                <input type="text" placeholder="Buscar treinos..." value={busca} onChange={(e) => setBusca(e.target.value)} />
-                <ul>
-                  {treinos.filter((treino) => treino.nome.toLowerCase().includes(busca.toLowerCase())).map((treino) => (
-                    <li key={treino.id}>{treino.nome}</li>
-                  ))}
-                </ul>
+              <HistoricoTreinos {...historicoState} />
+
+              <div className="training-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6" />
+                  <path d="M16 16l4 4" />
+                </svg>
+                <input
+                  type="search"
+                  placeholder="Buscar por nome, categoria ou descrição..."
+                  value={busca}
+                  onChange={(event) => setBusca(event.target.value)}
+                  aria-label="Buscar treinos"
+                />
+                {busca && (
+                  <button type="button" onClick={() => setBusca('')} aria-label="Limpar busca">
+                    Limpar
+                  </button>
+                )}
               </div>
 
-
-              <div className="section-heading"><h2>Treinos disponíveis</h2><span>{treinos.length} exercícios</span></div>
+              <div className="section-heading">
+                <h2>Treinos disponíveis</h2>
+                <span>
+                  {busca.trim()
+                    ? `${treinosFiltrados.length} de ${treinos.length} exercícios`
+                    : `${treinos.length} exercícios`}
+                </span>
+              </div>
               {treinosError && <div className="list-message list-message--warning" role="status">{treinosError}</div>}
               {treinosNotice && <div className="list-message list-message--info" role="status">{treinosNotice}</div>}
               {treinosLoading ? (
                 <div className="list-message" role="status">Carregando treinos...</div>
               ) : treinos.length === 0 ? (
                 <div className="list-message" role="status">Nenhum treino disponível no momento.</div>
+              ) : treinosFiltrados.length === 0 ? (
+                <div className="list-message" role="status">
+                  Nenhum treino encontrado para "{busca.trim()}".
+                </div>
               ) : (
                 <div className="training-grid">
-                  {treinos.map((treino, index) => (
+                  {treinosFiltrados.map((treino, index) => (
                     <article className="training-card" key={treino.id}>
                       <div className="card-top"><span className="card-number">{String(index + 1).padStart(2, '0')}</span><span className="category">{treino.categoria || 'Treino'}</span></div>
                       <h3>{treino.nome}</h3>
@@ -338,6 +444,7 @@ const handleAddTreino = (event) => {
                         <div><Icon name="timer" /><span>Intervalo<strong>{treino.intervalo}s</strong></span></div>
                       </div>
                       <button type="button" className="start-button" onClick={() => setSelectedTreino(treino)}><span>Iniciar treino</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5" /></svg></button>
+                      <BotaoEditarTreino treino={treino} usuario={currentUser} onEditar={setTreinoEmEdicao} recemEditado={treinoRecemEditado === treino.id} />
                     </article>
                   ))}
                 </div>
@@ -364,6 +471,7 @@ const handleAddTreino = (event) => {
                 <label><span>Séries</span><input type="number" min="1" value={newTreino.series} onChange={(event) => setNewTreino({ ...newTreino, series: event.target.value })} required /></label>
                 <label><span>Repetições</span><input type="number" min="1" value={newTreino.repeticoes} onChange={(event) => setNewTreino({ ...newTreino, repeticoes: event.target.value })} required /></label>
                 <label><span>Intervalo (s)</span><input type="number" min="0" value={newTreino.intervalo} onChange={(event) => setNewTreino({ ...newTreino, intervalo: event.target.value })} required /></label>
+                <label><span>Vídeo</span><input type="text" value={newTreino.video} onChange={(event) => setNewTreino({ ...newTreino, video: event.target.value })} required rows="3"/></label>
                 <label className="training-form-wide"><span>Descrição</span><textarea value={newTreino.descricao} onChange={(event) => setNewTreino({ ...newTreino, descricao: event.target.value })} placeholder="Descreva os objetivos ou orientações do treino" rows="3" /></label>
                 <div className="training-form-actions training-form-wide"><button type="button" className="modal-cancel-button" onClick={() => setIsAddTreinoOpen(false)}>Cancelar</button><button type="submit" className="modal-save-button">Adicionar treino</button></div>
               </form>
