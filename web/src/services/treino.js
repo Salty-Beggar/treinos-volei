@@ -12,3 +12,9 @@ export async function cadastrarTreino(signal) {
         ...signal
     });
 }
+
+export async function editarTreino(id, signal) {
+    return await api.put(`/treinos/update/${id}`, {
+        ...signal
+    });
+}
