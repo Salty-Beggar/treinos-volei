@@ -22,13 +22,13 @@ class TreinoSeeder extends Seeder
             ['Cardio HIIT', 20, 6, 30, 20, 'https://www.youtube.com/watch?v=exemplo2'],
             ['Treino Inferiores Foco em Glúteos', 60, 5, 90, 15, 'https://www.youtube.com/watch?v=exemplo3'],
             ['Full Body Iniciante', 40, 3, 45, 12, 'https://www.youtube.com/watch?v=exemplo4'],
-            ['Abdômen e Core', 25, 3, 30, 20, null],
-            ['Impulsão para Vôlei', 35, 4, 90, 8, null],
+            ['Abdômen e Core', 25, 3, 30, 20, 'aa'],
+            ['Impulsão para Vôlei', 35, 4, 90, 8, 'a'],
         ];
 
         foreach ($userIds as $userId) {
             foreach ($treinos as [$nome, $tempo, $series, $intervalo, $repeticoes, $video]) {
-                DB::table('treino')->updateOrInsert(
+                DB::table('treinos')->updateOrInsert(
                     ['user_id' => $userId, 'nome' => $nome],
                     compact('tempo', 'series', 'intervalo', 'repeticoes', 'video')
                 );
