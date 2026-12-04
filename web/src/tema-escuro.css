@@ -1,0 +1,434 @@
+/* =========================================================
+   Tema escuro para o site inteiro
+   Usa as cores do painel de execução do treino nas outras telas.
+   Só troca cores: o tamanho e o lugar de tudo ficam iguais aos do tema claro.
+   Liga e desliga pelo botão de tema (ver tema.js e BotaoTema.jsx).
+   ========================================================= */
+
+:root {
+  --t-fundo: #101713;
+  --t-superficie: #18221c;
+  --t-superficie-alta: #1f2b24;
+  --t-borda: #2a372f;
+  --t-borda-forte: #3b4b41;
+  --t-suave: #b6bfb8;
+  --t-fraco: #848f88;
+  color: #f1f4ee;
+  background: var(--t-fundo);
+  color-scheme: dark;
+}
+
+::selection { background: rgba(200, 255, 61, .3); color: #fff; }
+
+/* ---------- Fundo das páginas ---------- */
+.dashboard-shell,
+.auth-shell { background: var(--t-fundo); }
+
+.dashboard-shell { isolation: isolate; }
+
+/* Mesmo degradê do painel do treino, parado atrás da página. */
+.dashboard-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(160deg, #1b2921 0%, var(--t-fundo) 62%);
+  pointer-events: none;
+}
+
+/* ---------- Topo ---------- */
+.topbar {
+  border-bottom-color: var(--t-borda);
+  background: #121a15;
+}
+
+.brand { color: #fff; }
+.brand > span:last-child > span { color: var(--t-fraco); }
+.brand-mark--small { color: var(--lime); }
+
+.profile-avatar { background: var(--lime); color: var(--ink); }
+.profile-copy small { color: var(--t-fraco); }
+
+.logout-button {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.logout-button:hover { border-color: #a8554d; color: #ff9d92; }
+
+.tema-botao {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.tema-botao:hover { border-color: #6f8f22; color: var(--lime); }
+
+/* ---------- Meta da semana ---------- */
+.progress-card {
+  border-color: var(--t-borda);
+  background: var(--t-superficie);
+}
+
+.progress-card small { color: var(--t-fraco); }
+.progress-ring { background: conic-gradient(var(--lime) var(--progress, 0%), var(--t-borda) 0); }
+.progress-ring::after { background: var(--t-superficie); }
+
+/* ---------- Botões verdes ---------- */
+.primary-button,
+.start-button,
+.add-training-button,
+.modal-save-button { box-shadow: none; }
+
+.primary-button:hover,
+.start-button:hover,
+.add-training-button:hover,
+.modal-save-button:hover {
+  background: #d6ff6e;
+  box-shadow: none;
+}
+
+/* ---------- Títulos de seção, busca e recados ---------- */
+.section-heading { border-bottom-color: var(--t-borda); }
+.section-heading span { color: var(--t-fraco); }
+
+.training-search {
+  border-color: var(--t-borda);
+  background: var(--t-superficie);
+}
+
+.training-search > svg { stroke: var(--t-fraco); }
+.training-search input { color: #fff; }
+.training-search input::placeholder { color: var(--t-fraco); }
+
+.training-search:focus-within {
+  border-color: var(--lime-dark);
+  box-shadow: 0 0 0 3px rgba(200, 255, 61, .14);
+}
+
+.training-search:focus-within > svg { stroke: var(--lime); }
+.training-search button { color: var(--t-suave); }
+.training-search button:hover { color: #fff; }
+
+.list-message {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.list-message--warning {
+  border-color: #5c4d1f;
+  background: #2a2513;
+  color: #f1d488;
+}
+
+.list-message--info {
+  border-color: #3f5417;
+  background: #1c2912;
+  color: #d3f28a;
+}
+
+/* ---------- Cartões de treino ---------- */
+.training-card {
+  border-color: var(--t-borda);
+  background: var(--t-superficie);
+}
+
+.training-card:hover {
+  border-color: #6f8f22;
+  background: var(--t-superficie-alta);
+  box-shadow: 0 16px 28px -20px rgba(0, 0, 0, .9);
+}
+
+.card-number { color: #66736b; }
+
+.category {
+  border-color: var(--t-borda-forte);
+  background: none;
+  color: var(--lime-dark);
+}
+
+.training-card > p { color: var(--t-fraco); }
+
+.training-stats {
+  border-top-color: var(--t-borda);
+  border-left-color: var(--t-borda);
+}
+
+.training-stats > div {
+  border-right-color: var(--t-borda);
+  border-bottom-color: var(--t-borda);
+}
+
+.training-stats .icon { color: var(--lime-dark); }
+.training-stats span { color: var(--t-fraco); }
+.training-stats strong { color: #fff; }
+
+/* ---------- Botões de editar ---------- */
+.editar-atalho {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.editar-atalho:hover {
+  border-color: #6f8f22;
+  background: var(--t-superficie-alta);
+  color: #fff;
+  box-shadow: none;
+}
+
+.editar-atalho--salvo,
+.editar-atalho--salvo:hover {
+  border-color: var(--lime-dark);
+  background: var(--lime);
+  color: var(--ink);
+}
+
+/* ---------- Tela do treino ---------- */
+.workout-back-button { color: var(--t-suave); }
+.workout-back-button:hover { color: #fff; }
+
+.workout-detail-card {
+  border-color: var(--t-borda);
+  background: var(--t-superficie);
+}
+
+.workout-detail-heading h1 { color: #fff; }
+.workout-detail-heading > p { color: var(--t-fraco); }
+.workout-detail-heading > .workout-detail-description { color: var(--t-suave); }
+.workout-video-link { color: var(--lime); }
+
+/* ---------- Histórico ---------- */
+.history-item {
+  border-color: var(--t-borda);
+  background: var(--t-superficie);
+}
+
+.history-item:hover { border-color: var(--t-borda-forte); background: var(--t-superficie-alta); }
+
+.history-date { background: #243119; color: var(--lime); }
+.history-info p { color: var(--t-fraco); }
+.history-duration { color: #fff; }
+.history-duration .icon { color: var(--lime-dark); }
+
+.history-more {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.history-more:hover { border-color: #6f8f22; color: #fff; }
+
+/* ---------- Janelas (adicionar e editar treino) ---------- */
+.training-modal-backdrop { background: rgba(5, 9, 7, .72); }
+
+/* O contorno entra como sombra para não mudar o tamanho da janela. */
+.training-modal {
+  background: var(--t-superficie);
+  color: #fff;
+  box-shadow: 0 0 0 1px var(--t-borda), 0 30px 70px -30px #000;
+}
+
+.training-modal-header { border-bottom-color: var(--t-borda); }
+.training-modal-header p { color: var(--t-fraco); }
+
+.modal-close-button {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.modal-close-button:hover { background: var(--t-superficie-alta); color: #fff; }
+
+.training-form label { color: var(--t-suave); }
+
+.training-form input,
+.training-form select,
+.training-form textarea {
+  border-color: var(--t-borda-forte);
+  background: var(--t-fundo);
+  color: #fff;
+}
+
+.training-form input::placeholder,
+.training-form textarea::placeholder { color: var(--t-fraco); }
+
+.training-form input:focus,
+.training-form select:focus,
+.training-form textarea:focus {
+  border-color: var(--lime-dark);
+  box-shadow: 0 0 0 3px rgba(200, 255, 61, .14);
+}
+
+.training-form select option { background: var(--t-superficie); color: #fff; }
+
+.modal-cancel-button {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.modal-cancel-button:hover { background: var(--t-superficie-alta); color: #fff; }
+
+/* ---------- Janela de edição ---------- */
+.editar-resumo {
+  border-color: var(--t-borda);
+  background: var(--t-fundo);
+}
+
+.editar-resumo-titulo { color: var(--t-fraco); }
+
+.editar-resumo-item {
+  border-color: var(--t-borda);
+  background: var(--t-superficie);
+}
+
+.editar-resumo-item .editar-icone { color: var(--lime-dark); }
+.editar-resumo-item > span { color: var(--t-fraco); }
+.editar-resumo-item strong { color: #fff; }
+.editar-resumo-item small { background: var(--lime); color: var(--ink); }
+
+.editar-resumo-item.mudou {
+  border-color: #6f8f22;
+  background: #1c2912;
+  box-shadow: none;
+}
+
+.editar-resumo-total { color: var(--t-suave); }
+.editar-resumo-total strong { color: #fff; }
+
+.editar-campos .editar-campo.alterado > input,
+.editar-campos .editar-campo.alterado > select,
+.editar-campos .editar-campo.alterado > textarea,
+.editar-campo.alterado .editar-passos {
+  border-color: #6f8f22;
+  background: #151f12;
+}
+
+.editar-desfazer { background: #243119; color: var(--lime); }
+.editar-desfazer:hover:not(:disabled) { color: var(--ink); }
+
+.editar-passos {
+  border-color: var(--t-borda-forte);
+  background: var(--t-fundo);
+}
+
+.editar-passos:focus-within {
+  border-color: var(--lime-dark);
+  box-shadow: 0 0 0 3px rgba(200, 255, 61, .14);
+}
+
+.editar-passos button { background: var(--t-superficie-alta); color: var(--t-suave); }
+.editar-passos button:first-child { border-right-color: var(--t-borda); }
+.editar-passos button:last-child { border-left-color: var(--t-borda); }
+.editar-passos button:hover:not(:disabled) { background: #2a3a2f; color: #fff; }
+.editar-passos button:active:not(:disabled) { background: var(--lime); color: var(--ink); }
+.editar-passos button:disabled { color: #4d5a52; }
+
+.editar-campos:disabled input,
+.editar-campos:disabled select,
+.editar-campos:disabled textarea { color: var(--t-fraco); }
+
+.editar-campos .editar-campo.invalido > input,
+.editar-campo.invalido .editar-passos {
+  border-color: #e0685d;
+  background: #2a1614;
+}
+
+.editar-erro-campo { color: #ff9d92; }
+
+.editar-nota {
+  border-color: #5c4d1f;
+  background: #2a2513;
+  color: #f1d488;
+}
+
+.editar-erro-geral {
+  border-color: #7a3b35;
+  background: #2a1614;
+  color: #ffb1a8;
+}
+
+.editar-rodape {
+  border-top-color: var(--t-borda);
+  background: var(--t-superficie);
+}
+
+.editar-contagem { color: var(--t-fraco); }
+.editar-contagem-ponto { background: var(--t-borda-forte); }
+.editar-contagem.ativa { color: var(--lime); }
+.editar-descarte > span { color: #fff; }
+.editar-btn-salvar:hover:not(:disabled) { box-shadow: none; }
+
+.modal-cancel-button.editar-btn-perigo { border-color: #7a3b35; color: #ff9d92; }
+.modal-cancel-button.editar-btn-perigo:hover { background: #2a1614; color: #ffb1a8; }
+
+/* Aqui também o contorno é sombra. */
+.editar-aviso {
+  background: var(--t-superficie-alta);
+  box-shadow: 0 0 0 1px var(--t-borda-forte), 0 16px 36px -14px #000;
+}
+
+/* ---------- Login e cadastro ---------- */
+/* A linha entre os dois painéis também é sombra, para não mudar a largura deles. */
+.auth-brand-panel {
+  background: linear-gradient(160deg, #1f2d25 0%, #141d18 78%);
+  box-shadow: inset -1px 0 0 var(--t-borda);
+}
+
+.court-net { box-shadow: none; }
+
+.auth-form-panel { background: var(--t-fundo); }
+.mobile-brand { color: #fff; }
+.mobile-brand > span:last-child > span { color: var(--t-fraco); }
+
+.auth-heading h2 { color: #fff; }
+.auth-form label { color: var(--t-suave); }
+
+.auth-form input {
+  border-color: var(--t-borda-forte);
+  background: var(--t-superficie);
+  color: #fff;
+}
+
+.auth-form input::placeholder { color: var(--t-fraco); }
+
+.auth-form input:focus {
+  border-color: var(--lime-dark);
+  box-shadow: 0 0 0 4px rgba(200, 255, 61, .14);
+}
+
+/* Campo preenchido sozinho pelo navegador: mantém o fundo escuro. */
+.auth-form input:-webkit-autofill,
+.training-form input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  box-shadow: 0 0 0 1000px var(--t-superficie) inset;
+}
+
+.auth-form input:-webkit-autofill:focus {
+  box-shadow: 0 0 0 1000px var(--t-superficie) inset, 0 0 0 4px rgba(200, 255, 61, .14);
+}
+
+.training-form input:-webkit-autofill:focus {
+  box-shadow: 0 0 0 1000px var(--t-superficie) inset, 0 0 0 3px rgba(200, 255, 61, .14);
+}
+
+.role-toggle {
+  border-color: var(--t-borda-forte);
+  background: var(--t-superficie);
+}
+
+.role-toggle button { color: var(--t-suave); }
+
+.role-toggle button.active { background: var(--lime); color: var(--ink); }
+
+.auth-switch { color: var(--t-fraco); }
+.auth-switch button { color: var(--lime); border-bottom-color: var(--lime-dark); }
+
+/* ---------- Celular ---------- */
+@media (max-width: 430px) {
+  .progress-card { background: transparent; }
+}
