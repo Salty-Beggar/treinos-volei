@@ -383,7 +383,7 @@ const handleAddTreino = async (event) => {
           ) : (
             <>
               <div className="welcome-row">
-                <div><p className="eyebrow">Seu plano de hoje</p><h1>Olá, {currentUser.name.split(' ')[0]}.</h1><p>Escolha um treino e continue evoluindo.</p></div>
+                <div><h1>Olá, {currentUser.name.split(' ')[0]}</h1></div>
                 <button type="button" className="add-training-button" onClick={() => setIsAddTreinoOpen(true)}>
                   <span>Adicionar treino</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -489,13 +489,13 @@ const handleAddTreino = async (event) => {
       <section className="auth-brand-panel">
         <div className="brand-panel-grid" />
         <a className="brand brand--light" href="#" aria-label="Volei Training"><BallMark /><span>VOLEI<span>TRAINING</span></span></a>
-        <div className="brand-copy"><p>Treine com propósito</p><h1>Consistência que vence partidas.</h1><span>Planeje seus treinos, acompanhe sua evolução e esteja pronto para o próximo ponto.</span></div>
+        <div className="brand-copy"><h1>Treinos de vôlei</h1><span>Cadastre seus treinos, faça série por série com o tempo de descanso e veja o histórico da semana.</span></div>
         <div className="court-lines" aria-hidden="true"><span className="court-line court-line--one" /><span className="court-line court-line--two" /><span className="court-net" /></div>
       </section>
       <section className="auth-form-panel">
         <div className="mobile-brand"><BallMark small /><span>VOLEI<span>TRAINING</span></span></div>
         <div className="auth-card">
-          <div className="auth-heading"><p>{isLogin ? 'Área do atleta' : 'Comece agora'}</p><h2>{isLogin ? 'Bem-vindo de volta' : 'Crie sua conta'}</h2></div>
+          <div className="auth-heading"><h2>{isLogin ? 'Entrar' : 'Criar conta'}</h2></div>
           {isLogin ? (
             <form onSubmit={handleLoginSubmit} className="auth-form">
               <label><span>E-mail</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="seu@email.com" autoComplete="email" required /></label>
