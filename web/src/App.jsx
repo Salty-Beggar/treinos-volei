@@ -8,6 +8,7 @@ import ExecucaoTreino from './components/ExecucaoTreino'
 import { cadastrarTreino, listarTreinos } from './services/treino'
 import { registrarHistorico } from './services/historico'
 import HistoricoTreinos from './components/HistoricoTreinos'
+import BotaoTema from './components/BotaoTema'
 import { META_SEMANAL, contarTreinosDaSemana, useHistorico } from './hooks/useHistorico'
 
 function BallMark({ small = false }) {
@@ -343,6 +344,7 @@ const handleAddTreino = async (event) => {
               <span className="profile-avatar">{currentUser.name.charAt(0).toUpperCase()}</span>
               <span className="profile-copy"><strong>{currentUser.name}</strong><small>{typeLabel}</small></span>
             </div>
+            <BotaoTema />
             <button type="button" className="logout-button" onClick={handleLogout} aria-label="Sair">
               <span>Sair</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9" /></svg>
@@ -493,6 +495,7 @@ const handleAddTreino = async (event) => {
         <div className="court-lines" aria-hidden="true"><span className="court-line court-line--one" /><span className="court-line court-line--two" /><span className="court-net" /></div>
       </section>
       <section className="auth-form-panel">
+        <BotaoTema />
         <div className="mobile-brand"><BallMark small /><span>VOLEI<span>TRAINING</span></span></div>
         <div className="auth-card">
           <div className="auth-heading"><h2>{isLogin ? 'Entrar' : 'Criar conta'}</h2></div>

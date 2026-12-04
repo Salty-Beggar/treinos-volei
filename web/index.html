@@ -7,6 +7,10 @@
     <meta name="theme-color" content="#171c19">
     <meta name="description" content="Volei Training - plataforma para organizar e acompanhar treinos de vôlei">
     <title>Volei Training</title>
+    <script>
+      // Evita o clarão branco ao abrir a página com o tema escuro ligado.
+      try { if (localStorage.getItem('@TreinoVolei:tema') === 'escuro') document.documentElement.style.background = '#101713' } catch (erro) { /* navegador sem armazenamento */ }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -2,7 +2,7 @@
    Tema escuro para o site inteiro
    Usa as cores do painel de execução do treino nas outras telas,
    com fundos lisos e animações curtas.
-   Para desligar: apagar a linha "import './tema-escuro.css'" do main.jsx.
+   Liga e desliga pelo botão de tema (ver tema.js e BotaoTema.jsx).
    ========================================================= */
 
 :root {
@@ -70,6 +70,14 @@
 }
 
 .logout-button:hover { border-color: #a8554d; color: #ff9d92; }
+
+.tema-botao {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.tema-botao:hover { border-color: #6f8f22; color: var(--lime); }
 
 /* ---------- Saudação ---------- */
 .welcome-row { align-items: center; }
