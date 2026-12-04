@@ -362,7 +362,7 @@ const handleAddTreino = async (event) => {
                 <div className="workout-detail-heading">
                   <span className="category">{selectedTreino.categoria || 'Treino'}</span>
                   <h1 id="workout-detail-title">{selectedTreino.nome}</h1>
-                  <p>Preparado por {selectedTreino.creator?.name || getCreatorName(selectedTreino.user_id)}</p>
+                  <p>Preparado por {selectedTreino.creator?.nome || getCreatorName(selectedTreino.user_id)}</p>
                   {selectedTreino.descricao && <p className="workout-detail-description">{selectedTreino.descricao}</p>}
                 </div>
                 <div className="training-stats workout-detail-stats">
@@ -438,7 +438,7 @@ const handleAddTreino = async (event) => {
                     <article className="training-card" key={treino.id}>
                       <div className="card-top"><span className="card-number">{String(index + 1).padStart(2, '0')}</span><span className="category">{treino.categoria || 'Treino'}</span></div>
                       <h3>{treino.nome}</h3>
-                      <p>Criado por {treino.creator?.name || getCreatorName(treino.user_id)}</p>
+                      <p>Criado por {treino.creator?.nome || getCreatorName(treino.user_id)}</p>
                       <div className="training-stats">
                         <div><Icon name="clock" /><span>Duração<strong>{treino.tempo} min</strong></span></div>
                         <div><Icon name="series" /><span>Séries<strong>{treino.series}x</strong></span></div>

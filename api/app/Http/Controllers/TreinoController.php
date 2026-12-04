@@ -25,7 +25,10 @@ class TreinoController extends Controller
             }
         }
 
-        return response()->json($query->orderBy('nome')->get());
+        return response()->json($query->orderBy('nome')->get()->map(function($treino) {
+             $treino->creator = $treino->user;
+             return $treino;
+        }));
     }
 
     public function show($id)
