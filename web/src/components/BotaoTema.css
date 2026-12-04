@@ -1,0 +1,31 @@
+/* Botão que troca entre o tema claro e o escuro (topo do site e tela de login). */
+.tema-botao {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #dde1da;
+  border-radius: 8px;
+  background: #fff;
+  color: #656d67;
+  padding: 0;
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+
+.tema-botao:hover { border-color: #b9cf7a; color: var(--ink, #171c19); }
+
+.tema-botao svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A tela de login não tem topo: o botão fica no canto de cima. */
+.auth-form-panel { position: relative; }
+.auth-form-panel > .tema-botao { position: absolute; top: 24px; right: 24px; }
