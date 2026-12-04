@@ -22,7 +22,7 @@ class User extends Authenticatable
     protected $fillable = ['nome', 'email', 'senha'];
 
     public $timestamps = false;
-    protected $table = 'users';
+    protected $table = 'usuario';
 
     /**
      * The attributes that should be hidden for serialization.
