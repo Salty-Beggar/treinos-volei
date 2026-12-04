@@ -1,0 +1,572 @@
+/* =========================================================
+   Tema escuro para o site inteiro
+   Usa as cores do painel de execução do treino nas outras telas,
+   com fundos lisos e animações curtas.
+   Para desligar: apagar a linha "import './tema-escuro.css'" do main.jsx.
+   ========================================================= */
+
+:root {
+  --t-fundo: #101713;
+  --t-superficie: #18221c;
+  --t-superficie-alta: #1f2b24;
+  --t-borda: #2a372f;
+  --t-borda-forte: #3b4b41;
+  --t-suave: #b6bfb8;
+  --t-fraco: #848f88;
+  --t-saida: cubic-bezier(.22, 1, .36, 1);
+  color: #f1f4ee;
+  background: var(--t-fundo);
+  color-scheme: dark;
+}
+
+::selection { background: rgba(200, 255, 61, .3); color: #fff; }
+
+/* ---------- Fundo das páginas ---------- */
+.dashboard-shell,
+.auth-shell { background: var(--t-fundo); }
+
+.dashboard-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Mesmo degradê do painel do treino, parado atrás da página. */
+.dashboard-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(160deg, #1b2921 0%, var(--t-fundo) 62%);
+  pointer-events: none;
+}
+
+/* ---------- Topo ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom-color: var(--t-borda);
+  background: #121a15;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.brand { color: #fff; }
+.brand > span:last-child > span { color: var(--t-fraco); }
+.brand-mark--small { color: var(--lime); }
+.brand-mark svg { transition: transform .7s var(--t-saida); }
+.brand:hover .brand-mark svg { transform: rotate(180deg); }
+
+.profile-avatar { background: var(--lime); color: var(--ink); }
+
+/* O rótulo "Coach" aparecia para todo mundo, mesmo sem a conta ter tipo. */
+.profile-copy small { display: none; }
+
+.logout-button {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+  transition: color .2s, border-color .2s;
+}
+
+.logout-button:hover { border-color: #a8554d; color: #ff9d92; }
+
+/* ---------- Saudação ---------- */
+.welcome-row { align-items: center; }
+.welcome-row > * { animation: tema-subir .45s var(--t-saida) backwards; }
+.welcome-row > :nth-child(2) { animation-delay: .05s; }
+.welcome-row > :nth-child(3) { animation-delay: .1s; }
+
+.welcome-row h1 {
+  margin: 0;
+  font-size: clamp(28px, 3.4vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -1px;
+}
+
+.welcome-row > div:first-child > p:last-child { color: var(--t-suave); }
+
+.progress-card {
+  border-color: var(--t-borda);
+  background: var(--t-superficie);
+}
+
+.progress-card small { color: var(--t-fraco); }
+.progress-ring { background: conic-gradient(var(--lime) var(--progress, 0%), var(--t-borda) 0); }
+.progress-ring::after { background: var(--t-superficie); }
+
+/* ---------- Botões verdes ---------- */
+.primary-button,
+.start-button,
+.add-training-button,
+.modal-save-button {
+  box-shadow: none;
+  transition: transform .18s var(--t-saida), background .2s;
+}
+
+.primary-button:hover,
+.start-button:hover,
+.add-training-button:hover,
+.modal-save-button:hover {
+  background: #d6ff6e;
+  box-shadow: none;
+}
+
+.primary-button:active,
+.start-button:active,
+.add-training-button:active,
+.modal-save-button:active { transform: scale(.98); }
+
+.primary-button svg,
+.start-button svg,
+.add-training-button svg { transition: transform .25s var(--t-saida); }
+
+.primary-button:hover svg,
+.start-button:hover svg { transform: translateX(4px); }
+.add-training-button:hover svg { transform: rotate(90deg); }
+
+/* ---------- Títulos de seção, busca e recados ---------- */
+.section-heading { border-bottom-color: var(--t-borda); }
+.section-heading span { color: var(--t-fraco); }
+
+.training-search {
+  border-color: var(--t-borda);
+  background: var(--t-superficie);
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.training-search > svg { stroke: var(--t-fraco); transition: stroke .2s; }
+.training-search input { color: #fff; }
+.training-search input::placeholder { color: var(--t-fraco); }
+
+.training-search:focus-within {
+  border-color: var(--lime-dark);
+  box-shadow: 0 0 0 3px rgba(200, 255, 61, .14);
+}
+
+.training-search:focus-within > svg { stroke: var(--lime); }
+.training-search button { color: var(--t-suave); }
+.training-search button:hover { color: #fff; }
+
+.list-message {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.list-message--warning {
+  border-color: #5c4d1f;
+  background: #2a2513;
+  color: #f1d488;
+}
+
+.list-message--info {
+  border-color: #3f5417;
+  background: #1c2912;
+  color: #d3f28a;
+  animation: tema-subir .35s var(--t-saida) backwards;
+}
+
+/* ---------- Cartões de treino ---------- */
+.training-card {
+  border-color: var(--t-borda);
+  border-radius: 12px;
+  background: var(--t-superficie);
+  animation: tema-subir .45s var(--t-saida) backwards;
+  transition: transform .25s var(--t-saida), border-color .2s, background .2s, box-shadow .25s;
+}
+
+.training-card:hover {
+  transform: translateY(-4px);
+  border-color: #6f8f22;
+  background: var(--t-superficie-alta);
+  box-shadow: 0 16px 28px -20px rgba(0, 0, 0, .9);
+}
+
+/* Os cartões entram um depois do outro. */
+.training-card:nth-child(1) { animation-delay: .03s; }
+.training-card:nth-child(2) { animation-delay: .07s; }
+.training-card:nth-child(3) { animation-delay: .11s; }
+.training-card:nth-child(4) { animation-delay: .15s; }
+.training-card:nth-child(5) { animation-delay: .19s; }
+.training-card:nth-child(6) { animation-delay: .23s; }
+.training-card:nth-child(n + 7) { animation-delay: .27s; }
+
+/* Mantém a entrada na lista para o cartão não "entrar de novo" depois de piscar ao salvar. */
+.training-card:has(> .editar-atalho--salvo) {
+  animation: tema-subir .45s var(--t-saida) backwards, editar-destaque 1.7s ease-out .9s both;
+}
+
+/* Sai o número "01, 02" e a categoria vira um rótulo simples. */
+.card-top { justify-content: flex-start; margin-bottom: 10px; }
+.card-number { display: none; }
+
+.category {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--lime-dark);
+  padding: 0;
+  font-size: 11px;
+}
+
+/* "Criado por Central de Treinos" aparecia igual em todos os cartões. */
+.training-card > p,
+.workout-detail-heading > p:not(.workout-detail-description) { display: none; }
+
+.training-card h3 { min-height: 0; margin-bottom: 18px; }
+
+.training-stats {
+  border-top-color: var(--t-borda);
+  border-left-color: var(--t-borda);
+}
+
+.training-stats > div {
+  border-right-color: var(--t-borda);
+  border-bottom-color: var(--t-borda);
+}
+
+.training-stats .icon { color: var(--lime-dark); }
+.training-stats span { color: var(--t-fraco); }
+.training-stats strong { color: #fff; }
+
+/* ---------- Botões de editar ---------- */
+.editar-atalho {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.editar-atalho:hover {
+  border-color: #6f8f22;
+  background: var(--t-superficie-alta);
+  color: #fff;
+  box-shadow: none;
+}
+
+.editar-atalho--salvo,
+.editar-atalho--salvo:hover {
+  border-color: var(--lime-dark);
+  background: var(--lime);
+  color: var(--ink);
+}
+
+/* ---------- Tela do treino ---------- */
+.workout-back-button {
+  color: var(--t-suave);
+  animation: tema-subir .35s var(--t-saida) backwards;
+}
+
+.workout-back-button:hover { color: #fff; }
+.workout-back-button svg { transition: transform .25s var(--t-saida); }
+.workout-back-button:hover svg { transform: translateX(-4px); }
+
+.workout-detail-card {
+  border-color: var(--t-borda);
+  border-radius: 12px;
+  background: var(--t-superficie);
+  animation: tema-subir .45s var(--t-saida) .04s backwards;
+}
+
+.workout-detail-card:has(> .editar-atalho--salvo) {
+  animation: tema-subir .45s var(--t-saida) backwards, editar-destaque 1.7s ease-out .9s both;
+}
+
+.workout-detail-heading h1 { color: #fff; }
+.workout-detail-heading > .workout-detail-description { color: var(--t-suave); }
+.workout-video-link { color: var(--lime); }
+
+/* ---------- Histórico ---------- */
+.history-item {
+  border-color: var(--t-borda);
+  border-radius: 12px;
+  background: var(--t-superficie);
+  animation: tema-subir .4s var(--t-saida) backwards;
+  transition: border-color .2s, background .2s;
+}
+
+.history-item:nth-child(2) { animation-delay: .05s; }
+.history-item:nth-child(n + 3) { animation-delay: .1s; }
+.history-item:hover { border-color: var(--t-borda-forte); background: var(--t-superficie-alta); }
+
+.history-date { background: #243119; color: var(--lime); }
+.history-info p { color: var(--t-fraco); }
+.history-duration { color: #fff; }
+.history-duration .icon { color: var(--lime-dark); }
+
+.history-more {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+  transition: border-color .2s, color .2s;
+}
+
+.history-more:hover { border-color: #6f8f22; color: #fff; }
+
+/* ---------- Janelas (adicionar e editar treino) ---------- */
+.training-modal-backdrop {
+  background: rgba(5, 9, 7, .72);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.training-modal-backdrop:not(.editar-fundo) { animation: tema-fundo .2s ease-out backwards; }
+
+.training-modal {
+  border: 1px solid var(--t-borda);
+  border-radius: 14px;
+  background: var(--t-superficie);
+  color: #fff;
+  box-shadow: 0 30px 70px -30px #000;
+}
+
+.training-modal:not(.editar-janela) { animation: tema-caixa .3s var(--t-saida) backwards; }
+
+.training-modal-header { border-bottom-color: var(--t-borda); }
+
+.training-modal-header p {
+  color: var(--t-fraco);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.modal-close-button {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.modal-close-button:hover { background: var(--t-superficie-alta); color: #fff; }
+
+.training-form label { color: var(--t-suave); }
+
+.training-form input,
+.training-form select,
+.training-form textarea {
+  border-color: var(--t-borda-forte);
+  background: var(--t-fundo);
+  color: #fff;
+}
+
+.training-form input::placeholder,
+.training-form textarea::placeholder { color: var(--t-fraco); }
+
+.training-form input:focus,
+.training-form select:focus,
+.training-form textarea:focus {
+  border-color: var(--lime-dark);
+  box-shadow: 0 0 0 3px rgba(200, 255, 61, .14);
+}
+
+.training-form select option { background: var(--t-superficie); color: #fff; }
+
+.modal-cancel-button {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+  transition: background .2s, color .2s;
+}
+
+.modal-cancel-button:hover { background: var(--t-superficie-alta); color: #fff; }
+
+/* ---------- Janela de edição ---------- */
+.editar-resumo {
+  border-color: var(--t-borda);
+  background: var(--t-fundo);
+}
+
+.editar-resumo-titulo { color: var(--t-fraco); }
+
+.editar-resumo-item {
+  border-color: var(--t-borda);
+  background: var(--t-superficie);
+}
+
+.editar-resumo-item .editar-icone { color: var(--lime-dark); }
+.editar-resumo-item > span { color: var(--t-fraco); }
+.editar-resumo-item strong { color: #fff; }
+.editar-resumo-item small { background: var(--lime); color: var(--ink); }
+
+.editar-resumo-item.mudou {
+  border-color: #6f8f22;
+  background: #1c2912;
+  box-shadow: none;
+}
+
+.editar-resumo-total { color: var(--t-suave); }
+.editar-resumo-total strong { color: #fff; }
+
+.editar-campos .editar-campo.alterado > input,
+.editar-campos .editar-campo.alterado > select,
+.editar-campos .editar-campo.alterado > textarea,
+.editar-campo.alterado .editar-passos {
+  border-color: #6f8f22;
+  background: #151f12;
+}
+
+.editar-desfazer { background: #243119; color: var(--lime); }
+.editar-desfazer:hover:not(:disabled) { color: var(--ink); }
+
+.editar-passos {
+  border-color: var(--t-borda-forte);
+  background: var(--t-fundo);
+}
+
+.editar-passos:focus-within {
+  border-color: var(--lime-dark);
+  box-shadow: 0 0 0 3px rgba(200, 255, 61, .14);
+}
+
+.editar-passos button { background: var(--t-superficie-alta); color: var(--t-suave); }
+.editar-passos button:first-child { border-right-color: var(--t-borda); }
+.editar-passos button:last-child { border-left-color: var(--t-borda); }
+.editar-passos button:hover:not(:disabled) { background: #2a3a2f; color: #fff; }
+.editar-passos button:active:not(:disabled) { background: var(--lime); color: var(--ink); }
+.editar-passos button:disabled { color: #4d5a52; }
+
+.editar-campos:disabled input,
+.editar-campos:disabled select,
+.editar-campos:disabled textarea { color: var(--t-fraco); }
+
+.editar-campos .editar-campo.invalido > input,
+.editar-campo.invalido .editar-passos {
+  border-color: #e0685d;
+  background: #2a1614;
+}
+
+.editar-erro-campo { color: #ff9d92; }
+
+.editar-nota {
+  border-color: #5c4d1f;
+  background: #2a2513;
+  color: #f1d488;
+}
+
+.editar-erro-geral {
+  border-color: #7a3b35;
+  background: #2a1614;
+  color: #ffb1a8;
+}
+
+.editar-rodape {
+  border-top-color: var(--t-borda);
+  background: var(--t-superficie);
+}
+
+.editar-contagem { color: var(--t-fraco); }
+.editar-contagem-ponto { background: var(--t-borda-forte); }
+.editar-contagem.ativa { color: var(--lime); }
+.editar-descarte > span { color: #fff; }
+.editar-btn-salvar:hover:not(:disabled) { box-shadow: none; }
+
+.modal-cancel-button.editar-btn-perigo { border-color: #7a3b35; color: #ff9d92; }
+.modal-cancel-button.editar-btn-perigo:hover { background: #2a1614; color: #ffb1a8; }
+
+.editar-aviso {
+  border: 1px solid var(--t-borda-forte);
+  background: var(--t-superficie-alta);
+  box-shadow: 0 16px 36px -14px #000;
+}
+
+/* ---------- Login e cadastro ---------- */
+.auth-brand-panel {
+  border-right: 1px solid var(--t-borda);
+  background: linear-gradient(160deg, #1f2d25 0%, #141d18 78%);
+}
+
+.brand-panel-grid { display: none; }
+.court-net { box-shadow: none; }
+
+.brand-copy > * { animation: tema-subir .5s var(--t-saida) backwards; }
+.brand-copy > :nth-child(2) { animation-delay: .07s; }
+
+.brand-copy h1 {
+  margin-top: 0;
+  font-size: clamp(34px, 3.6vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+}
+
+.auth-form-panel { background: var(--t-fundo); }
+.mobile-brand { color: #fff; }
+.mobile-brand > span:last-child > span { color: var(--t-fraco); }
+
+.auth-card { animation: tema-subir .45s var(--t-saida) backwards; }
+.auth-heading { margin-bottom: 28px; }
+.auth-heading h2 { color: #fff; font-size: 30px; letter-spacing: -1px; }
+
+.auth-form > * { animation: tema-subir .4s var(--t-saida) backwards; }
+.auth-form > :nth-child(1) { animation-delay: .06s; }
+.auth-form > :nth-child(2) { animation-delay: .1s; }
+.auth-form > :nth-child(3) { animation-delay: .14s; }
+.auth-form > :nth-child(4) { animation-delay: .18s; }
+.auth-form > :nth-child(n + 5) { animation-delay: .22s; }
+
+.auth-form label { color: var(--t-suave); }
+
+.auth-form input {
+  border-color: var(--t-borda-forte);
+  background: var(--t-superficie);
+  color: #fff;
+}
+
+.auth-form input::placeholder { color: var(--t-fraco); }
+
+.auth-form input:focus {
+  border-color: var(--lime-dark);
+  box-shadow: 0 0 0 3px rgba(200, 255, 61, .14);
+}
+
+/* Campo preenchido sozinho pelo navegador: mantém o fundo escuro. */
+.auth-form input:-webkit-autofill,
+.training-form input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  box-shadow: 0 0 0 1000px var(--t-superficie) inset;
+}
+
+.auth-form input:-webkit-autofill:focus,
+.training-form input:-webkit-autofill:focus {
+  box-shadow: 0 0 0 1000px var(--t-superficie) inset, 0 0 0 3px rgba(200, 255, 61, .14);
+}
+
+/* Os botões "Sou atleta / Sou coach" não mudam nada no cadastro. */
+.role-toggle { display: none; }
+
+.auth-switch { color: var(--t-fraco); }
+.auth-switch button { color: var(--lime); border-bottom-color: var(--lime-dark); }
+
+/* ---------- Foco pelo teclado ---------- */
+.dashboard-shell :focus-visible,
+.auth-shell :focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+.dashboard-shell input:focus-visible,
+.dashboard-shell select:focus-visible,
+.dashboard-shell textarea:focus-visible,
+.auth-shell input:focus-visible { outline: none; }
+
+/* ---------- Animações ---------- */
+@keyframes tema-subir { from { opacity: 0; transform: translateY(12px); } }
+@keyframes tema-caixa { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+@keyframes tema-fundo { from { opacity: 0; } }
+
+/* ---------- Celular ---------- */
+@media (max-width: 430px) {
+  .progress-card { background: transparent; }
+}
+
+/* ---------- Quem pediu menos movimento no sistema ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-shell *,
+  .auth-shell *,
+  .training-modal-backdrop,
+  .training-modal {
+    animation: none !important;
+    transition: none !important;
+  }
+}
