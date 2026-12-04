@@ -3,6 +3,7 @@ import axios from 'axios'
 import './App.css'
 import { login, register } from './services/login'
 import EditarTreino, { BotaoEditarTreino } from './components/EditarTreino'
+import { editarTreino } from './services/treino'
 import ExecucaoTreino from './components/ExecucaoTreino'
 import { cadastrarTreino, listarTreinos } from './services/treino'
 import { registrarHistorico } from './services/historico'
@@ -57,6 +58,11 @@ function normalizeSearchText(value) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
+}
+
+// Treinos da API têm id numérico; os de demonstração ficam só neste navegador.
+function treinoVemDaApi(treino) {
+  return /^\d+$/.test(String(treino?.id ?? ''))
 }
 
 function App() {
@@ -215,6 +221,8 @@ function App() {
 
   const handleEditTreino = async (dados) => {
     const original = treinoEmEdicao
+    if (treinoVemDaApi(original)) await editarTreino(original.id, dados)
+
     const treinoEditado = { ...original, ...dados }
     const nextTreinos = treinos.map((treino) => (treino.id === original.id ? treinoEditado : treino))
     setTreinos(nextTreinos)
@@ -323,7 +331,7 @@ const handleAddTreino = async (event) => {
     const progressoSemanal = `${Math.min(treinosDaSemana / META_SEMANAL, 1) * 100}%`
     return (
       <main className="dashboard-shell">
-        <EditarTreino treino={treinoEmEdicao} onSalvar={handleEditTreino} onFechar={() => setTreinoEmEdicao(null)} />
+        <EditarTreino treino={treinoEmEdicao} salvaNaApi={treinoVemDaApi(treinoEmEdicao)} onSalvar={handleEditTreino} onFechar={() => setTreinoEmEdicao(null)} />
         <header className="topbar">
           <a className="brand" href="#" aria-label="Volei Training">
             <BallMark small /><span>VOLEI<span>TRAINING</span></span>
