@@ -20,11 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             BibliotecaTreinosSeeder::class,
             TreinoSeeder::class,
+            GruposTreinoSeeder::class,
         ]);
-
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
     }
 }
