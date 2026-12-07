@@ -56,4 +56,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Treino::class);
     }
+
+    public function metas(): HasMany
+    {
+        return $this->hasMany(Meta::class);
+    }
 }
