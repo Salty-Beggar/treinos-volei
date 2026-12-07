@@ -221,6 +221,27 @@
 
 .history-more:hover { border-color: #6f8f22; color: #fff; }
 
+/* ---------- Metas ---------- */
+.metas-item,
+.metas-form input[type="text"],
+.metas-form input[type="number"] {
+  border-color: var(--t-borda);
+  background: var(--t-superficie);
+  color: #fff;
+}
+
+.metas-item p,
+.metas-form label { color: var(--t-fraco); }
+
+.metas-botao {
+  border-color: var(--t-borda-forte);
+  background: transparent;
+  color: var(--t-suave);
+}
+
+.metas-botao:hover { border-color: #6f8f22; color: #fff; }
+.metas-botao--excluir:hover { border-color: #b3261e; color: #ff8a80; }
+
 /* ---------- Janelas (adicionar e editar treino) ---------- */
 .training-modal-backdrop { background: rgba(5, 9, 7, .72); }
 
