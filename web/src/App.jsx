@@ -8,6 +8,7 @@ import ExecucaoTreino from './components/ExecucaoTreino'
 import { cadastrarTreino, listarTreinos } from './services/treino'
 import { registrarHistorico } from './services/historico'
 import HistoricoTreinos from './components/HistoricoTreinos'
+import Metas from './components/Metas'
 import BotaoTema from './components/BotaoTema'
 import { META_SEMANAL, contarTreinosDaSemana, useHistorico } from './hooks/useHistorico'
 
@@ -89,6 +90,7 @@ function App() {
   const [busca, setBusca] = useState('')
   const [registroHistorico, setRegistroHistorico] = useState(null)
   const historicoState = useHistorico(isAuthenticated, currentUser.id)
+  const [metas, setMetas] = useState([])
   const [newTreino, setNewTreino] = useState({
     nome: '', categoria: 'Fundamentos', tempo: 20, series: 3, repeticoes: 10, intervalo: 60, descricao: '', video: ''
   })
@@ -331,7 +333,9 @@ const handleAddTreino = async (event) => {
   if (isAuthenticated) {
     const typeLabel = currentUser.type === 'player' ? 'Atleta' : 'Coach'
     const treinosDaSemana = contarTreinosDaSemana(historicoState.historico)
-    const progressoSemanal = `${Math.min(treinosDaSemana / META_SEMANAL, 1) * 100}%`
+    // Usa a primeira meta do usuário; sem meta, continua o padrão de 5 treinos.
+    const metaSemanal = metas[0]?.quantidade || META_SEMANAL
+    const progressoSemanal = `${Math.min(treinosDaSemana / metaSemanal, 1) * 100}%`
     return (
       <main className="dashboard-shell">
         <EditarTreino treino={treinoEmEdicao} salvaNaApi={treinoVemDaApi(treinoEmEdicao)} onSalvar={handleEditTreino} onFechar={() => setTreinoEmEdicao(null)} />
@@ -392,10 +396,12 @@ const handleAddTreino = async (event) => {
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </button>
-                <div className="progress-card"><div className="progress-ring" style={{ '--progress': progressoSemanal }}><span>{treinosDaSemana}</span></div><div><strong>Meta semanal</strong><small>{treinosDaSemana} de {META_SEMANAL} treinos</small></div></div>
+                <div className="progress-card"><div className="progress-ring" style={{ '--progress': progressoSemanal }}><span>{treinosDaSemana}</span></div><div><strong>Meta semanal</strong><small>{treinosDaSemana} de {metaSemanal} treinos</small></div></div>
               </div>
 
               <HistoricoTreinos {...historicoState} />
+
+              <Metas onMudar={setMetas} />
 
               <div className="training-search">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
