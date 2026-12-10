@@ -1,15 +1,120 @@
-minha recuperacao serafeita com o crud de criar grupos de treinos 
-no site atual a biblioteca disponibiliza apenas treinos mas soseparados 
-fiz um crud que permite criar grupos e nesses grupos adicionar e remover treinos 
-os grupos podem ser criados deletados atualizados e listando todos ou um especifico
+RECUPERAÇÂO 
+DAVI RODRIGUES DE ALMEIDA 
+3º ANO INFORMÁTICA
 
-as rotas sao as seguintes:
-GET /grupos-treinos - lista todos os grupos de treino do usuario logado
-GET /grupos-treinos/{id} - lista um grupo de treino especifico do usuario logado e os treinos relacionados a ele
-POST /grupos-treinos - cria um novo grupo de treino para o usuario logado
-PUT /grupos-treinos/{id} - atualiza um grupo de treino especifico do usuario logado
-DELETE /grupos-treinos/{id} - deleta um grupo de treino especifico
-POST /grupos-treinos/{id}/add-exercise - adiciona um treino a um grupo de treino especifico do usuario logado
-POST /grupos-treinos/{id}/remove-exercise - remove um treino de um grupo de treino especifico do usuario logado
+FUNCIONALIDADE DESENVOLVIDA
 
-os grupos foram testados no postman e estao funcionando corretamente
+A biblioteca do sistema disponibiliza os treinos separadamente. Nesta atividade,
+implementei um CRUD de grupos de treinos para reunir vários treinos em um grupo.
+
+O usuário logado pode criar, listar, consultar, editar e excluir seus grupos. Também
+pode adicionar e remover treinos dos grupos. Os treinos associados podem pertencer
+a outros usuários.
+
+COMO EXECUTAR PARA AVALIAÇÃO
+
+No terminal, dentro da pasta do projeto, execute:
+
+cd api
+composer install
+copy .env.example .env
+php artisan key:generate
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+php artisan migrate
+php artisan db:seed
+php artisan serve
+
+O servidor ficará disponível em http://127.0.0.1:8000.
+
+COMO TESTAR NO POSTMAN
+
+Envie os corpos das requisições em Body > raw > JSON. Faça o login antes dos
+outros testes. Use o mesmo Postman e o mesmo endereço 127.0.0.1 em todas as
+requisições para reutilizar o cookie da sessão.
+
+1. FAZER LOGIN
+
+POST http://127.0.0.1:8000/login
+
+{
+  "email": "teste.grupos@exemplo.com",
+  "password": "123456"
+}
+
+2. LISTAR E CONSULTAR GRUPOS
+
+GET http://127.0.0.1:8000/grupos-treinos
+
+A resposta lista os grupos do usuário logado. Para consultar um grupo e seus
+treinos, use um ID retornado na listagem:
+
+GET http://127.0.0.1:8000/grupos-treinos/{id}
+
+3. CRIAR UM GRUPO
+
+POST http://127.0.0.1:8000/grupos-treinos
+
+{
+  "nome": "Treino completo II",
+  "descricao": "Treino de toque, manchete e saque."
+}
+
+Anote o ID retornado. Nas próximas etapas, substitua {id} por esse número.
+Ele não será necessariamente 3.
+
+4. ADICIONAR UM TREINO AO GRUPO
+
+Consulte GET http://127.0.0.1:8000/treinos para localizar o ID de um treino
+existente. Em seguida, envie:
+
+POST http://127.0.0.1:8000/grupos-treinos/{id}/add-exercise
+
+{
+  "treino_id": 24
+}
+
+Substitua 24 pelo ID de um treino existente no seu banco. Para conferir se foi
+adicionado, consulte GET http://127.0.0.1:8000/grupos-treinos/{id}.
+
+5. REMOVER O TREINO DO GRUPO
+
+POST http://127.0.0.1:8000/grupos-treinos/{id}/remove-exercise
+
+{
+  "treino_id": 24
+}
+
+Use o mesmo treino_id da etapa anterior. Consulte novamente o grupo para
+confirmar que o treino foi removido.
+
+6. EDITAR O GRUPO
+
+PUT http://127.0.0.1:8000/grupos-treinos/{id}
+
+{
+  "nome": "Treino completo III",
+  "descricao": "Grupo atualizado após o teste."
+}
+
+Consulte o grupo com GET http://127.0.0.1:8000/grupos-treinos/{id} para
+conferir as alterações.
+
+7. EXCLUIR O GRUPO
+
+DELETE http://127.0.0.1:8000/grupos-treinos/{id}
+
+Depois, faça GET http://127.0.0.1:8000/grupos-treinos/{id}. O resultado esperado
+é 404, pois o grupo não existe mais.
+
+ROTAS IMPLEMENTADAS
+
+GET    /grupos-treinos                       Lista os grupos do usuário logado.
+GET    /grupos-treinos/{id}                  Consulta um grupo e seus treinos.
+POST   /grupos-treinos                       Cria um grupo.
+PUT    /grupos-treinos/{id}                  Edita um grupo.
+DELETE /grupos-treinos/{id}                  Exclui um grupo.
+POST   /grupos-treinos/{id}/add-exercise     Adiciona um treino ao grupo.
+POST   /grupos-treinos/{id}/remove-exercise  Remove um treino do grupo.
+
+As rotas foram testadas no Postman. Os IDs podem variar entre instalações;
+por isso, use os IDs retornados pelo banco durante a avaliação.
