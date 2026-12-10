@@ -1,0 +1,15 @@
+minha recuperacao serafeita com o crud de criar grupos de treinos 
+no site atual a biblioteca disponibiliza apenas treinos mas soseparados 
+fiz um crud que permite criar grupos e nesses grupos adicionar e remover treinos 
+os grupos podem ser criados deletados atualizados e listando todos ou um especifico
+
+as rotas sao as seguintes:
+GET /grupos-treinos - lista todos os grupos de treino do usuario logado
+GET /grupos-treinos/{id} - lista um grupo de treino especifico do usuario logado e os treinos relacionados a ele
+POST /grupos-treinos - cria um novo grupo de treino para o usuario logado
+PUT /grupos-treinos/{id} - atualiza um grupo de treino especifico do usuario logado
+DELETE /grupos-treinos/{id} - deleta um grupo de treino especifico
+POST /grupos-treinos/{id}/add-exercise - adiciona um treino a um grupo de treino especifico do usuario logado
+POST /grupos-treinos/{id}/remove-exercise - remove um treino de um grupo de treino especifico do usuario logado
+
+os grupos foram testados no postman e estao funcionando corretamente

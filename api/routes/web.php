@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HistoricoTreinoController;
+use App\Http\Controllers\GrupoTreinoController;
 use App\Http\Controllers\TreinoController;
 use App\Http\Controllers\userController;
 use Illuminate\Support\Facades\Route;
@@ -16,7 +17,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/treinos/create', [TreinoController::class, 'create']);
     Route::put('/treinos/update/{id}', [TreinoController::class, 'update']);
     Route::delete('/treinos/delete/{id}', [TreinoController::class, 'delete']);
-    
+
+    Route::get('/grupos-treinos', [GrupoTreinoController::class, 'index']);//funcionando
+    Route::get('/grupos-treinos/{id}', [GrupoTreinoController::class, 'show']);//funcionando
+    Route::post('/grupos-treinos', [GrupoTreinoController::class, 'store']);//funcionando
+    Route::put('/grupos-treinos/{id}', [GrupoTreinoController::class, 'update']);//funcionando
+    Route::delete('/grupos-treinos/{id}', [GrupoTreinoController::class, 'destroy']);//funcionando
+    Route::post('/grupos-treinos/{id}/add-exercise', [GrupoTreinoController::class, 'addExerciseToGroup']);//funcionando
+    Route::post('/grupos-treinos/{id}/remove-exercise', [GrupoTreinoController::class, 'removeExerciceFromGroup']);//funcionando
+
     Route::apiResource('historico', HistoricoTreinoController::class)
         ->missing(fn () => response()->json(['message' => 'Registro do histórico não encontrado.'], 404));
 });
